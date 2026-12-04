@@ -5,6 +5,12 @@ import {
   DEMO_WASTE_RECORDS,
 } from '@/data/demoData';
 import { AWARENESS_ARTICLES } from '@/data/educationalData';
+import {
+  DEMO_FAQS,
+  DEMO_NEWS,
+  DEMO_PARTNERS,
+  DEMO_PROJECTS,
+} from '@/data/milestone2DemoData';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type {
   ActivityCategory,
@@ -12,11 +18,24 @@ import type {
   ActivityStatus,
   AwarenessArticle,
   CommunityActivity,
+  CommunityProject,
   ContactMessage,
   EnvironmentalReport,
+  EventFormat,
+  FaqCategory,
+  FaqItem,
   IssueType,
+  NewsArticle,
+  NewsCategory,
+  NewsStatus,
+  PartnerCategory,
+  PartnerEntry,
+  PartnershipInquiry,
   Profile,
+  ProjectCategory,
+  ProjectStatus,
   ReportStatus,
+  UserRole,
   WasteCollectionRecord,
   WaterBodyType,
 } from '@/types';
@@ -30,6 +49,11 @@ const STORAGE_KEYS = {
   waste: 'ecoguard_demo_v1_waste',
   contacts: 'ecoguard_demo_v1_contacts',
   profiles: 'ecoguard_demo_v1_profiles',
+  projects: 'ecoguard_demo_v2_projects',
+  partners: 'ecoguard_demo_v2_partners',
+  inquiries: 'ecoguard_demo_v2_inquiries',
+  news: 'ecoguard_demo_v2_news',
+  faqs: 'ecoguard_demo_v2_faqs',
 };
 
 function readStore<T>(key: string, fallback: T): T {
@@ -77,7 +101,9 @@ export interface UpdateReportStatusInput {
 export interface CreateActivityInput {
   title: string;
   category: ActivityCategory;
+  event_format?: EventFormat;
   description: string;
+  past_summary?: string;
   event_date: string;
   location: string;
   organizer: string;
@@ -102,6 +128,56 @@ export interface SubmitContactInput {
   message: string;
 }
 
+export interface SaveProjectInput {
+  title: string;
+  category: ProjectCategory;
+  status: ProjectStatus;
+  description: string;
+  location: string;
+  timeline: string;
+  organizer: string;
+  objectives: string[];
+  progress_percent: number;
+  progress_summary: string;
+  participation_info: string;
+  image_url?: string;
+  before_image_url?: string | null;
+  before_caption?: string | null;
+  after_image_url?: string | null;
+  after_caption?: string | null;
+}
+
+export interface SubmitPartnershipInquiryInput {
+  organization_name: string;
+  contact_person: string;
+  email: string;
+  organization_type: PartnerCategory;
+  proposed_collaboration: string;
+  message: string;
+}
+
+export interface SaveNewsInput {
+  title: string;
+  category: NewsCategory;
+  summary: string;
+  content: string[];
+  author: string;
+  image_url?: string;
+  is_featured?: boolean;
+  status?: NewsStatus;
+  published_at?: string;
+}
+
+export interface SaveFaqInput {
+  category: FaqCategory;
+  question: string;
+  answer: string;
+  related_path?: string;
+  related_label?: string;
+  sort_order?: number;
+  is_published?: boolean;
+}
+
 export const dataService = {
   isLiveBackend(): boolean {
     return isSupabaseConfigured && supabase !== null;
@@ -111,6 +187,7 @@ export const dataService = {
     Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
   },
 
+  // --- REPORTS ---
   async listPublicReports(): Promise<EnvironmentalReport[]> {
     if (this.isLiveBackend() && supabase) {
       const { data, error } = await supabase
@@ -386,6 +463,7 @@ export const dataService = {
     return updated;
   },
 
+  // --- ACTIVITIES & EVENTS ---
   async listActivities(includeAllForAdmin = false): Promise<CommunityActivity[]> {
     if (this.isLiveBackend() && supabase) {
       let query = supabase
@@ -399,6 +477,7 @@ export const dataService = {
       if (error) throw new Error(error.message);
       return (data ?? []).map((item) => ({
         ...item,
+        event_format: item.event_format ?? 'in_person',
         registered_count: item.registered_count ?? 0,
         image_url: item.image_url || '/images/lake-restoration.jpg',
       })) as CommunityActivity[];
@@ -427,7 +506,9 @@ export const dataService = {
           .update({
             title: input.title,
             category: input.category,
+            event_format: input.event_format || 'in_person',
             description: input.description,
+            past_summary: input.past_summary || null,
             event_date: input.event_date,
             location: input.location,
             organizer: input.organizer,
@@ -448,7 +529,9 @@ export const dataService = {
           title: input.title,
           slug: `${slugBase}-${Date.now()}`,
           category: input.category,
+          event_format: input.event_format || 'in_person',
           description: input.description,
+          past_summary: input.past_summary || null,
           event_date: input.event_date,
           location: input.location,
           organizer: input.organizer,
@@ -470,6 +553,7 @@ export const dataService = {
           ? {
               ...act,
               ...input,
+              event_format: input.event_format ?? act.event_format ?? 'in_person',
               image_url: input.image_url || act.image_url,
               status: input.status || act.status,
             }
@@ -484,7 +568,9 @@ export const dataService = {
       title: input.title,
       slug: `${slugBase}-${Date.now()}`,
       category: input.category,
+      event_format: input.event_format || 'in_person',
       description: input.description,
+      past_summary: input.past_summary || null,
       event_date: input.event_date,
       location: input.location,
       organizer: input.organizer,
@@ -551,14 +637,14 @@ export const dataService = {
           r.status !== 'cancelled',
       )
     ) {
-      throw new Error('This email address is already registered for the selected activity.');
+      throw new Error('This email address is already registered for the selected event.');
     }
 
     const activities = readStore<CommunityActivity[]>(STORAGE_KEYS.activities, DEMO_ACTIVITIES);
     const activity = activities.find((a) => a.id === input.activity_id);
-    if (!activity) throw new Error('Activity not found.');
+    if (!activity) throw new Error('Event not found.');
     if (activity.registered_count >= activity.capacity) {
-      throw new Error('Volunteer capacity for this activity is currently full.');
+      throw new Error('Volunteer capacity for this event is currently full.');
     }
 
     const created: ActivityRegistration = {
@@ -599,6 +685,55 @@ export const dataService = {
     return registrations.filter((r) => r.activity_id === activityId);
   },
 
+  async listUserRegistrations(userId: string, email?: string): Promise<ActivityRegistration[]> {
+    if (this.isLiveBackend() && supabase) {
+      const { data, error } = await supabase
+        .from('activity_registrations')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as ActivityRegistration[];
+    }
+
+    const registrations = readStore<ActivityRegistration[]>(STORAGE_KEYS.registrations, []);
+    const lower = email?.toLowerCase();
+    return registrations.filter(
+      (r) => r.user_id === userId || (lower && r.email.toLowerCase() === lower),
+    );
+  },
+
+  async cancelRegistration(registrationId: string): Promise<void> {
+    if (this.isLiveBackend() && supabase) {
+      const { error } = await supabase
+        .from('activity_registrations')
+        .update({ status: 'cancelled' })
+        .eq('id', registrationId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    const registrations = readStore<ActivityRegistration[]>(STORAGE_KEYS.registrations, []);
+    const target = registrations.find((r) => r.id === registrationId);
+    if (!target || target.status === 'cancelled') return;
+
+    writeStore(
+      STORAGE_KEYS.registrations,
+      registrations.map((r) => (r.id === registrationId ? { ...r, status: 'cancelled' } : r)),
+    );
+
+    const activities = readStore<CommunityActivity[]>(STORAGE_KEYS.activities, DEMO_ACTIVITIES);
+    writeStore(
+      STORAGE_KEYS.activities,
+      activities.map((a) =>
+        a.id === target.activity_id && a.registered_count > 0
+          ? { ...a, registered_count: a.registered_count - 1 }
+          : a,
+      ),
+    );
+  },
+
+  // --- WASTE & AWARENESS ---
   async listWasteRecords(): Promise<WasteCollectionRecord[]> {
     if (this.isLiveBackend() && supabase) {
       const { data, error } = await supabase
@@ -629,6 +764,7 @@ export const dataService = {
     return AWARENESS_ARTICLES;
   },
 
+  // --- PROFILES & USERS ---
   async listVolunteersAndProfiles(): Promise<Profile[]> {
     if (this.isLiveBackend() && supabase) {
       const { data, error } = await supabase
@@ -641,6 +777,62 @@ export const dataService = {
     return readStore<Profile[]>(STORAGE_KEYS.profiles, DEMO_PROFILES);
   },
 
+  async updateOwnProfile(
+    userId: string,
+    updates: { full_name: string; nss_unit?: string; phone?: string; ward_or_area?: string },
+  ): Promise<Profile> {
+    if (this.isLiveBackend() && supabase) {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: updates.full_name.trim(),
+          nss_unit: updates.nss_unit?.trim() || null,
+          phone: updates.phone?.trim() || null,
+          ward_or_area: updates.ward_or_area?.trim() || null,
+        })
+        .eq('id', userId)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as Profile;
+    }
+
+    const profiles = readStore<Profile[]>(STORAGE_KEYS.profiles, DEMO_PROFILES);
+    const existing = profiles.find((p) => p.id === userId);
+    const updated: Profile = {
+      ...(existing ?? {
+        id: userId,
+        email: 'user@ecoguard.local',
+        role: 'citizen',
+        created_at: new Date().toISOString(),
+      }),
+      full_name: updates.full_name.trim(),
+      nss_unit: updates.nss_unit?.trim() || null,
+      phone: updates.phone?.trim() || null,
+      ward_or_area: updates.ward_or_area?.trim() || null,
+    };
+
+    const next = existing
+      ? profiles.map((p) => (p.id === userId ? updated : p))
+      : [updated, ...profiles];
+    writeStore(STORAGE_KEYS.profiles, next);
+    return updated;
+  },
+
+  async updateUserRole(profileId: string, role: UserRole): Promise<void> {
+    if (this.isLiveBackend() && supabase) {
+      const { error } = await supabase.from('profiles').update({ role }).eq('id', profileId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+    const profiles = readStore<Profile[]>(STORAGE_KEYS.profiles, DEMO_PROFILES);
+    writeStore(
+      STORAGE_KEYS.profiles,
+      profiles.map((p) => (p.id === profileId ? { ...p, role } : p)),
+    );
+  },
+
+  // --- CONTACT ---
   async submitContactMessage(input: SubmitContactInput): Promise<ContactMessage> {
     const now = new Date().toISOString();
     if (this.isLiveBackend() && supabase) {
@@ -683,5 +875,387 @@ export const dataService = {
       return (data ?? []) as ContactMessage[];
     }
     return readStore<ContactMessage[]>(STORAGE_KEYS.contacts, []);
+  },
+
+  // --- COMMUNITY PROJECTS ---
+  async listProjects(): Promise<CommunityProject[]> {
+    if (this.isLiveBackend() && supabase) {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((row) => ({
+        ...row,
+        objectives: Array.isArray(row.objectives) ? row.objectives : [],
+        image_url: row.image_url || '/images/lake-restoration.jpg',
+      })) as CommunityProject[];
+    }
+    return readStore<CommunityProject[]>(STORAGE_KEYS.projects, DEMO_PROJECTS);
+  },
+
+  async getProjectBySlug(slug: string): Promise<CommunityProject | null> {
+    const list = await this.listProjects();
+    return list.find((p) => p.slug === slug) ?? null;
+  },
+
+  async saveProject(input: SaveProjectInput, existingId?: string): Promise<CommunityProject> {
+    const slugBase = input.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const now = new Date().toISOString();
+
+    if (this.isLiveBackend() && supabase) {
+      const payload = {
+        ...input,
+        image_url: input.image_url || '/images/lake-restoration.jpg',
+      };
+      if (existingId) {
+        const { data, error } = await supabase
+          .from('projects')
+          .update(payload)
+          .eq('id', existingId)
+          .select()
+          .single();
+        if (error) throw new Error(error.message);
+        return data as CommunityProject;
+      }
+      const { data, error } = await supabase
+        .from('projects')
+        .insert({ ...payload, slug: `${slugBase}-${Date.now()}`, is_demo: false })
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as CommunityProject;
+    }
+
+    const projects = readStore<CommunityProject[]>(STORAGE_KEYS.projects, DEMO_PROJECTS);
+    if (existingId) {
+      const updated = projects.map((p) =>
+        p.id === existingId
+          ? {
+              ...p,
+              ...input,
+              image_url: input.image_url || p.image_url,
+            }
+          : p,
+      );
+      writeStore(STORAGE_KEYS.projects, updated);
+      return updated.find((p) => p.id === existingId)!;
+    }
+
+    const created: CommunityProject = {
+      id: `proj-${Date.now()}`,
+      slug: `${slugBase}-${Date.now()}`,
+      ...input,
+      image_url: input.image_url || '/images/lake-restoration.jpg',
+      is_demo: true,
+      created_at: now,
+    };
+    writeStore(STORAGE_KEYS.projects, [created, ...projects]);
+    return created;
+  },
+
+  // --- PARTNERS & INQUIRIES ---
+  async listPartners(includeDeclined = false): Promise<PartnerEntry[]> {
+    if (this.isLiveBackend() && supabase) {
+      let q = supabase.from('partners').select('*').order('created_at', { ascending: false });
+      if (!includeDeclined) {
+        q = q.in('status', ['approved', 'prospective']);
+      }
+      const { data, error } = await q;
+      if (error) throw new Error(error.message);
+      return (data ?? []) as PartnerEntry[];
+    }
+    const list = readStore<PartnerEntry[]>(STORAGE_KEYS.partners, DEMO_PARTNERS);
+    return includeDeclined ? list : list.filter((p) => p.status !== 'declined');
+  },
+
+  async submitPartnershipInquiry(
+    input: SubmitPartnershipInquiryInput,
+  ): Promise<PartnershipInquiry> {
+    const now = new Date().toISOString();
+    if (this.isLiveBackend() && supabase) {
+      const { data, error } = await supabase
+        .from('partnership_inquiries')
+        .insert({
+          ...input,
+          status: 'pending',
+        })
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as PartnershipInquiry;
+    }
+
+    const inquiries = readStore<PartnershipInquiry[]>(STORAGE_KEYS.inquiries, []);
+    const created: PartnershipInquiry = {
+      id: `inq-${Date.now()}`,
+      ...input,
+      status: 'pending',
+      created_at: now,
+    };
+    writeStore(STORAGE_KEYS.inquiries, [created, ...inquiries]);
+    return created;
+  },
+
+  async listPartnershipInquiries(): Promise<PartnershipInquiry[]> {
+    if (this.isLiveBackend() && supabase) {
+      const { data, error } = await supabase
+        .from('partnership_inquiries')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as PartnershipInquiry[];
+    }
+    return readStore<PartnershipInquiry[]>(STORAGE_KEYS.inquiries, []);
+  },
+
+  async reviewPartnershipInquiry(
+    inquiryId: string,
+    decision: 'approved' | 'declined',
+    actorId?: string | null,
+  ): Promise<void> {
+    if (this.isLiveBackend() && supabase) {
+      const { data: inq, error: fetchErr } = await supabase
+        .from('partnership_inquiries')
+        .select('*')
+        .eq('id', inquiryId)
+        .single();
+      if (fetchErr) throw new Error(fetchErr.message);
+
+      const { error: updErr } = await supabase
+        .from('partnership_inquiries')
+        .update({ status: decision, reviewed_by: actorId ?? null })
+        .eq('id', inquiryId);
+      if (updErr) throw new Error(updErr.message);
+
+      if (decision === 'approved') {
+        await supabase.from('partners').insert({
+          name: inq.organization_name,
+          category: inq.organization_type,
+          description: `${inq.proposed_collaboration}. ${inq.message}`,
+          location: 'Community Partner (Approved)',
+          contact_reference: `${inq.contact_person} (${inq.email})`,
+          status: 'approved',
+          is_demo: false,
+        });
+      }
+      return;
+    }
+
+    const inquiries = readStore<PartnershipInquiry[]>(STORAGE_KEYS.inquiries, []);
+    const target = inquiries.find((i) => i.id === inquiryId);
+    if (!target) throw new Error('Inquiry not found.');
+
+    writeStore(
+      STORAGE_KEYS.inquiries,
+      inquiries.map((i) => (i.id === inquiryId ? { ...i, status: decision } : i)),
+    );
+
+    if (decision === 'approved') {
+      const partners = readStore<PartnerEntry[]>(STORAGE_KEYS.partners, DEMO_PARTNERS);
+      const added: PartnerEntry = {
+        id: `part-${Date.now()}`,
+        name: target.organization_name,
+        category: target.organization_type,
+        description: `${target.proposed_collaboration} — ${target.message}`,
+        location: 'Verified Community Collaboration',
+        contact_reference: target.contact_person,
+        status: 'approved',
+        is_demo: true,
+        created_at: new Date().toISOString(),
+      };
+      writeStore(STORAGE_KEYS.partners, [added, ...partners]);
+    }
+  },
+
+  async setPartnerStatus(partnerId: string, status: 'prospective' | 'approved' | 'declined'): Promise<void> {
+    if (this.isLiveBackend() && supabase) {
+      const { error } = await supabase.from('partners').update({ status }).eq('id', partnerId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+    const partners = readStore<PartnerEntry[]>(STORAGE_KEYS.partners, DEMO_PARTNERS);
+    writeStore(
+      STORAGE_KEYS.partners,
+      partners.map((p) => (p.id === partnerId ? { ...p, status } : p)),
+    );
+  },
+
+  // --- NEWS & STORIES ---
+  async listNewsArticles(includeAllForAdmin = false): Promise<NewsArticle[]> {
+    if (this.isLiveBackend() && supabase) {
+      let q = supabase.from('news_articles').select('*').order('published_at', { ascending: false });
+      if (!includeAllForAdmin) {
+        q = q.eq('status', 'published');
+      }
+      const { data, error } = await q;
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((row) => ({
+        ...row,
+        content: Array.isArray(row.content) ? row.content : [],
+        image_url: row.image_url || '/images/hero-watershed.jpg',
+      })) as NewsArticle[];
+    }
+    const list = readStore<NewsArticle[]>(STORAGE_KEYS.news, DEMO_NEWS);
+    return includeAllForAdmin ? list : list.filter((n) => n.status === 'published');
+  },
+
+  async getNewsBySlug(slug: string): Promise<NewsArticle | null> {
+    const list = await this.listNewsArticles(true);
+    return list.find((n) => n.slug === slug) ?? null;
+  },
+
+  async saveNewsArticle(input: SaveNewsInput, existingId?: string): Promise<NewsArticle> {
+    const slugBase = input.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const pubDate = input.published_at || new Date().toISOString().slice(0, 10);
+
+    if (this.isLiveBackend() && supabase) {
+      const payload = {
+        ...input,
+        image_url: input.image_url || '/images/hero-watershed.jpg',
+        is_featured: input.is_featured ?? false,
+        status: input.status ?? 'published',
+        published_at: pubDate,
+      };
+      if (existingId) {
+        const { data, error } = await supabase
+          .from('news_articles')
+          .update(payload)
+          .eq('id', existingId)
+          .select()
+          .single();
+        if (error) throw new Error(error.message);
+        return data as NewsArticle;
+      }
+      const { data, error } = await supabase
+        .from('news_articles')
+        .insert({ ...payload, slug: `${slugBase}-${Date.now()}`, is_demo: false })
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as NewsArticle;
+    }
+
+    const news = readStore<NewsArticle[]>(STORAGE_KEYS.news, DEMO_NEWS);
+    if (existingId) {
+      const updated = news.map((n) =>
+        n.id === existingId
+          ? {
+              ...n,
+              ...input,
+              image_url: input.image_url || n.image_url,
+              status: input.status ?? n.status,
+              is_featured: input.is_featured ?? n.is_featured,
+              published_at: pubDate,
+            }
+          : n,
+      );
+      writeStore(STORAGE_KEYS.news, updated);
+      return updated.find((n) => n.id === existingId)!;
+    }
+
+    const created: NewsArticle = {
+      id: `news-${Date.now()}`,
+      slug: `${slugBase}-${Date.now()}`,
+      title: input.title,
+      category: input.category,
+      summary: input.summary,
+      content: input.content,
+      author: input.author,
+      image_url: input.image_url || '/images/hero-watershed.jpg',
+      is_featured: input.is_featured ?? false,
+      status: input.status ?? 'published',
+      is_demo: true,
+      published_at: pubDate,
+    };
+    writeStore(STORAGE_KEYS.news, [created, ...news]);
+    return created;
+  },
+
+  async setNewsStatus(articleId: string, status: NewsStatus): Promise<void> {
+    if (this.isLiveBackend() && supabase) {
+      const { error } = await supabase.from('news_articles').update({ status }).eq('id', articleId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+    const news = readStore<NewsArticle[]>(STORAGE_KEYS.news, DEMO_NEWS);
+    writeStore(
+      STORAGE_KEYS.news,
+      news.map((n) => (n.id === articleId ? { ...n, status } : n)),
+    );
+  },
+
+  // --- FAQs ---
+  async listFaqs(includeUnpublished = false): Promise<FaqItem[]> {
+    if (this.isLiveBackend() && supabase) {
+      let q = supabase.from('faqs').select('*').order('sort_order', { ascending: true });
+      if (!includeUnpublished) q = q.eq('is_published', true);
+      const { data, error } = await q;
+      if (error) throw new Error(error.message);
+      return (data ?? []) as FaqItem[];
+    }
+    const list = readStore<FaqItem[]>(STORAGE_KEYS.faqs, DEMO_FAQS);
+    return includeUnpublished ? list : list.filter((f) => f.is_published);
+  },
+
+  async saveFaq(input: SaveFaqInput, existingId?: string): Promise<FaqItem> {
+    if (this.isLiveBackend() && supabase) {
+      const payload = {
+        ...input,
+        is_published: input.is_published ?? true,
+        sort_order: input.sort_order ?? 10,
+      };
+      if (existingId) {
+        const { data, error } = await supabase
+          .from('faqs')
+          .update(payload)
+          .eq('id', existingId)
+          .select()
+          .single();
+        if (error) throw new Error(error.message);
+        return data as FaqItem;
+      }
+      const { data, error } = await supabase.from('faqs').insert(payload).select().single();
+      if (error) throw new Error(error.message);
+      return data as FaqItem;
+    }
+
+    const faqs = readStore<FaqItem[]>(STORAGE_KEYS.faqs, DEMO_FAQS);
+    if (existingId) {
+      const updated = faqs.map((f) => (f.id === existingId ? { ...f, ...input } : f));
+      writeStore(STORAGE_KEYS.faqs, updated);
+      return updated.find((f) => f.id === existingId)!;
+    }
+    const created: FaqItem = {
+      id: `faq-${Date.now()}`,
+      category: input.category,
+      question: input.question,
+      answer: input.answer,
+      related_path: input.related_path ?? null,
+      related_label: input.related_label ?? null,
+      sort_order: input.sort_order ?? faqs.length + 1,
+      is_published: input.is_published ?? true,
+    };
+    writeStore(STORAGE_KEYS.faqs, [...faqs, created]);
+    return created;
+  },
+
+  async deleteFaq(faqId: string): Promise<void> {
+    if (this.isLiveBackend() && supabase) {
+      const { error } = await supabase.from('faqs').delete().eq('id', faqId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+    const faqs = readStore<FaqItem[]>(STORAGE_KEYS.faqs, DEMO_FAQS);
+    writeStore(
+      STORAGE_KEYS.faqs,
+      faqs.filter((f) => f.id !== faqId),
+    );
   },
 };

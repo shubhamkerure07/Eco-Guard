@@ -4,6 +4,9 @@ import {
   CalendarDays,
   ClipboardList,
   ExternalLink,
+  FileText,
+  FolderKanban,
+  Handshake,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -18,9 +21,12 @@ import { useAuth } from '@/contexts/AuthContext';
 const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/reports', label: 'Reports Triage', icon: ClipboardList, end: false },
-  { to: '/admin/activities', label: 'Activities', icon: CalendarDays, end: false },
-  { to: '/admin/volunteers', label: 'Volunteers', icon: Users, end: false },
+  { to: '/admin/projects', label: 'Projects', icon: FolderKanban, end: false },
+  { to: '/admin/events', label: 'Events', icon: CalendarDays, end: false },
+  { to: '/admin/partners', label: 'Partners', icon: Handshake, end: false },
+  { to: '/admin/users', label: 'Users & Inbox', icon: Users, end: false },
   { to: '/admin/analytics', label: 'Analytics & CSV', icon: BarChart3, end: false },
+  { to: '/admin/content', label: 'Content CMS', icon: FileText, end: false },
   { to: '/admin/settings', label: 'Settings', icon: Settings, end: false },
 ];
 
@@ -36,7 +42,6 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-[#F2F3EE] text-[#202923]">
-      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
@@ -45,7 +50,6 @@ export function AdminLayout() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#173D32] text-[#F6F5EF] flex flex-col border-r border-[#265647] transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
@@ -76,7 +80,7 @@ export function AdminLayout() {
           )}
         </div>
 
-        <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-1">
+        <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
             return (
@@ -128,7 +132,6 @@ export function AdminLayout() {
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-white border-b border-[#D5DCD2] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3">

@@ -1,41 +1,31 @@
-# ECOGUARD Development Roadmap
+# ECOGUARD Roadmap (Milestone 2)
 
-## Phase 1: Architecture, Design System & Route Shell
-- Initialize Vite + React + TypeScript + Tailwind CSS + core libraries
-- Establish design tokens (`#173D32`, `#32745A`, `#A9BFA7`, `#F6F5EF`, `#202923`, `#4B9EB4`, `#D49A42`), typography (`Manrope`, `Inter`), tabular numerals
-- Build PublicLayout (sticky civic navbar, mobile drawer, footer) and AdminLayout (sidebar application shell)
-- Configure React Router with lazy-loaded route pages and ErrorBoundary
-- Create Supabase SQL migrations (`supabase/migrations/`) and `.env.example`
+## Phase 7: Foundation, Schema Migration 004 & UX Primitives
+- Add SQL migration `004_milestone2_expansion.sql` (`projects`, `partners`, `partnership_inquiries`, `news_articles`, `faqs`, `activities` format extension) with RLS
+- Extend TypeScript types, formatter helpers, educational/demo datasets, and `dataService.ts`
+- Add `ToastContext`, `ConfirmDialog`, `Breadcrumbs`, `Skeleton` UI primitives
 
-## Phase 2: Public Website & Editorial Pages
-- Home page with 7 varied editorial sections & scroll reveal behavior
-- Water Pollution page (educational breakdown + inline water reporting form + reported locations)
-- Waste Management page (5-stream guide, composting, recycling reality check)
-- About & Contact pages (NSS context, validated contact submission)
+## Phase 8: Expanded About, Calculator Centre, Legal Pages & FAQ
+- Expand `/about` with all 10 required sections, exact Mission/Vision/Values, and Future Goals
+- Build `/calculators` (Waste Impact Calculator + Household Water Usage Calculator + downloadable report)
+- Build `/faq` and `/privacy`, `/terms`, `/reporting-guidelines`, `/data-policy`
 
-## Phase 3: Reporting Wizard, Waste Widget, Map, Activities & Awareness
-- 5-step Report Issue wizard with Zod validation, geolocation permission, image preview/validation, reference tracking
-- Interactive Waste Segregation Selector (search, category filter, disposal/recycling/safety panel)
-- Community Map using Leaflet + OpenStreetMap with blue/orange/green markers, filters, search, detail panel
-- Community Activities with detail modal and live registration persistence
-- Environmental Awareness Centre with searchable library and interactive scored Quiz
+## Phase 9: Projects, Events, Partners, News & Public Impact Dashboard
+- Build `/projects` & `/projects/:slug`
+- Build `/events` (upcoming/past, search, category/date/format filters, registration & cancellation)
+- Build `/partners` (directory + partnership inquiry form)
+- Build `/news` & `/news/:slug`
+- Build filterable Advanced Public Environmental Impact Dashboard on `/`
 
-## Phase 4: Supabase Integration, Auth & Security Policies
-- Typed Supabase client, auth context, session persistence, login/register/password-reset UI
-- Repository/service layer seamlessly bridging Supabase live mode and clearly-labelled Demonstration Mode (backed by IndexedDB/localStorage)
-- Role-based route guards (`citizen`, `volunteer`, `admin`)
-- Full SQL schema, RLS policies, Storage validation policies, and setup guide
+## Phase 10: User Portal (`/profile`, `/my-reports`, `/my-activities`, `/track-report`) & Navigation
+- Implement user portal pages with profile editing and registration cancellation
+- Update `PublicLayout` navigation & footer cleanly across all public, user, and transparency routes
 
-## Phase 5: Admin Dashboard, Charts & Operations
-- `/admin` overview with computed metrics & 4 Recharts charts
-- `/admin/reports` full triage table, photo/coordinate inspection, verify/reject-with-reason, status history timeline
-- `/admin/activities` create/edit/publish/cancel & registrations modal
-- `/admin/volunteers` volunteer roster & activity participation
-- `/admin/analytics` date/category filters, visualizations, CSV export
-- `/admin/settings` environment diagnostics, demo mode controls, documentation links
+## Phase 11: Admin CMS & Management Routes
+- Build `/admin/projects`, `/admin/events`, `/admin/partners`, `/admin/users`, `/admin/content`
+- Update `AdminLayout` sidebar & `App.tsx` routes
 
-## Phase 6: QA, Verification & Documentation
-- TypeScript check & production Vite build verification
-- Live browser verification across desktop & mobile viewports on all routes
-- Interactive testing of forms, filters, map, quiz, auth, and admin workflows
-- Finalize `README.md`, `DEVELOPMENT.md`, `.planning/STATE.md`
+## Phase 12: QA Verification & Documentation
+- `tsc -b && vite build` check
+- Live browser verification across new public, user, legal, and admin routes (desktop & mobile)
+- Update `DEVELOPMENT.md`, `README.md`, `.planning/STATE.md`

@@ -23,23 +23,25 @@ const FOOTER_LEAVES = [
   { left: '93%', width: 22, duration: '7.5s', delay: '1.5s' },
 ];
 
+type DropdownKey = 'platform' | 'community' | 'resources' | 'account' | null;
+
 export function PublicLayout() {
   const { user, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [communityOpen, setCommunityOpen] = useState(false);
-  const communityRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<DropdownKey>(null);
+  const navRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
     setMobileOpen(false);
-    setCommunityOpen(false);
+    setOpenMenu(null);
   }, [location.pathname]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
-      if (communityRef.current && !communityRef.current.contains(e.target as Node)) {
-        setCommunityOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
       }
     }
     document.addEventListener('mousedown', handleOutside);
@@ -53,39 +55,102 @@ export function PublicLayout() {
         : 'text-[#3D4A42] border-transparent hover:text-[#173D32]'
     }`;
 
+  const isPlatformActive =
+    location.pathname.startsWith('/water') ||
+    location.pathname.startsWith('/waste') ||
+    location.pathname.startsWith('/calculators') ||
+    location.pathname.startsWith('/community-map');
+
   const isCommunityActive =
-    location.pathname.startsWith('/community-map') ||
-    location.pathname.startsWith('/community-activities');
+    location.pathname.startsWith('/projects') ||
+    location.pathname.startsWith('/events') ||
+    location.pathname.startsWith('/community-activities') ||
+    location.pathname.startsWith('/partners');
+
+  const isResourcesActive =
+    location.pathname.startsWith('/news') ||
+    location.pathname.startsWith('/awareness') ||
+    location.pathname.startsWith('/faq') ||
+    location.pathname.startsWith('/track-report');
 
   const handleSignOut = async () => {
     await signOut();
     navigate('/');
   };
 
+  const toggleMenu = (key: DropdownKey) => {
+    setOpenMenu((prev) => (prev === key ? null : key));
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F5EF] text-[#202923]">
       <DemoModeBanner />
 
-      <header className="sticky top-0 z-40 bg-[#F6F5EF]/95 backdrop-blur-sm border-b border-[#D5DCD2]">
+      <header
+        ref={navRef}
+        className="sticky top-0 z-40 bg-[#F6F5EF]/95 backdrop-blur-sm border-b border-[#D5DCD2]"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#32745A] rounded-sm">
+          <Link
+            to="/"
+            className="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#32745A] rounded-sm"
+          >
             <BrandMark />
           </Link>
 
           {/* Desktop Navigation */}
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
-            <NavLink to="/water-pollution" className={navLinkClass}>
-              Water Pollution
-            </NavLink>
-            <NavLink to="/waste-management" className={navLinkClass}>
-              Waste Management
+            <NavLink to="/about" className={navLinkClass}>
+              About
             </NavLink>
 
-            <div className="relative" ref={communityRef}>
+            {/* Platform Dropdown */}
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => setCommunityOpen((prev) => !prev)}
-                aria-expanded={communityOpen}
+                onClick={() => toggleMenu('platform')}
+                aria-expanded={openMenu === 'platform'}
+                className={`inline-flex items-center gap-1 text-sm font-medium py-1 border-b-2 transition-colors ${
+                  isPlatformActive
+                    ? 'text-[#173D32] border-[#32745A]'
+                    : 'text-[#3D4A42] border-transparent hover:text-[#173D32]'
+                }`}
+              >
+                Action &amp; Tools
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    openMenu === 'platform' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {openMenu === 'platform' && (
+                <div className="absolute left-0 mt-2 w-64 bg-white border border-[#D5DCD2] rounded-sm shadow-lg py-1.5 z-50 divide-y divide-[#ECEFE9]">
+                  <Link to="/water" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Water Pollution Hub</span>
+                    <span className="text-xs text-[#526057]">Pathways, prevention &amp; observation</span>
+                  </Link>
+                  <Link to="/waste" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Waste Management</span>
+                    <span className="text-xs text-[#526057]">5-stream guide &amp; item selector</span>
+                  </Link>
+                  <Link to="/calculators" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Environmental Calculators</span>
+                    <span className="text-xs text-[#526057]">Waste &amp; household water estimators</span>
+                  </Link>
+                  <Link to="/community-map" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Community Map</span>
+                    <span className="text-xs text-[#526057]">Interactive observation coordinates</span>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Community Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('community')}
+                aria-expanded={openMenu === 'community'}
                 className={`inline-flex items-center gap-1 text-sm font-medium py-1 border-b-2 transition-colors ${
                   isCommunityActive
                     ? 'text-[#173D32] border-[#32745A]'
@@ -94,35 +159,72 @@ export function PublicLayout() {
               >
                 Community
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${communityOpen ? 'rotate-180' : ''}`}
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    openMenu === 'community' ? 'rotate-180' : ''
+                  }`}
                 />
               </button>
-
-              {communityOpen && (
-                <div className="absolute left-0 mt-2 w-60 bg-white border border-[#D5DCD2] rounded-sm shadow-lg py-1.5 z-50">
-                  <Link
-                    to="/community-map"
-                    className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF] transition-colors"
-                  >
-                    <span className="font-medium text-[#173D32] block">Community Pollution Map</span>
-                    <span className="text-xs text-[#526057]">Explore verified &amp; reported pins</span>
+              {openMenu === 'community' && (
+                <div className="absolute left-0 mt-2 w-64 bg-white border border-[#D5DCD2] rounded-sm shadow-lg py-1.5 z-50 divide-y divide-[#ECEFE9]">
+                  <Link to="/projects" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Community Projects</span>
+                    <span className="text-xs text-[#526057]">Planned, ongoing &amp; completed work</span>
                   </Link>
-                  <Link
-                    to="/community-activities"
-                    className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF] transition-colors border-t border-[#ECEFE9]"
-                  >
-                    <span className="font-medium text-[#173D32] block">Community Activities</span>
-                    <span className="text-xs text-[#526057]">Cleanups, restoration &amp; workshops</span>
+                  <Link to="/events" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Events &amp; Drives</span>
+                    <span className="text-xs text-[#526057]">Upcoming &amp; past volunteer activities</span>
+                  </Link>
+                  <Link to="/partners" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Partners &amp; Collaboration</span>
+                    <span className="text-xs text-[#526057]">Directory &amp; partnership inquiries</span>
                   </Link>
                 </div>
               )}
             </div>
 
-            <NavLink to="/awareness" className={navLinkClass}>
-              Awareness
-            </NavLink>
-            <NavLink to="/about" className={navLinkClass}>
-              About
+            {/* Resources Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('resources')}
+                aria-expanded={openMenu === 'resources'}
+                className={`inline-flex items-center gap-1 text-sm font-medium py-1 border-b-2 transition-colors ${
+                  isResourcesActive
+                    ? 'text-[#173D32] border-[#32745A]'
+                    : 'text-[#3D4A42] border-transparent hover:text-[#173D32]'
+                }`}
+              >
+                Resources
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    openMenu === 'resources' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {openMenu === 'resources' && (
+                <div className="absolute left-0 mt-2 w-60 bg-white border border-[#D5DCD2] rounded-sm shadow-lg py-1.5 z-50 divide-y divide-[#ECEFE9]">
+                  <Link to="/news" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">News &amp; Stories</span>
+                    <span className="text-xs text-[#526057]">Field briefs &amp; project updates</span>
+                  </Link>
+                  <Link to="/awareness" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Awareness &amp; Quiz</span>
+                    <span className="text-xs text-[#526057]">Guides &amp; literacy check</span>
+                  </Link>
+                  <Link to="/faq" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">FAQ Centre</span>
+                    <span className="text-xs text-[#526057]">Common questions answered</span>
+                  </Link>
+                  <Link to="/track-report" className="block px-4 py-2.5 text-sm hover:bg-[#F6F5EF]">
+                    <span className="font-medium text-[#173D32] block">Track a Report</span>
+                    <span className="text-xs text-[#526057]">Look up reference EG-YYYY-XXXX</span>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <NavLink to="/contact" className={navLinkClass}>
+              Contact
             </NavLink>
           </nav>
 
@@ -136,7 +238,7 @@ export function PublicLayout() {
             </Link>
 
             {user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-[#D5DCD2]">
+              <div className="relative flex items-center gap-2 pl-2 border-l border-[#D5DCD2]">
                 {user.role === 'admin' && (
                   <Link
                     to="/admin"
@@ -146,21 +248,49 @@ export function PublicLayout() {
                     Admin
                   </Link>
                 )}
-                <div className="flex items-center gap-2 px-2.5 py-1.5 bg-white border border-[#D5DCD2] rounded-sm">
-                  <UserIcon className="w-3.5 h-3.5 text-[#32745A]" />
-                  <span className="text-xs font-medium text-[#202923] max-w-[120px] truncate">
-                    {user.full_name}
-                  </span>
-                </div>
+
                 <button
                   type="button"
-                  onClick={handleSignOut}
-                  title="Sign out"
-                  aria-label="Sign out"
-                  className="p-2 text-[#526057] hover:text-[#173D32] border border-transparent hover:border-[#D5DCD2] rounded-sm transition-colors"
+                  onClick={() => toggleMenu('account')}
+                  aria-expanded={openMenu === 'account'}
+                  className="inline-flex items-center gap-2 px-2.5 py-1.5 bg-white border border-[#D5DCD2] rounded-sm hover:border-[#173D32]"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <UserIcon className="w-3.5 h-3.5 text-[#32745A]" />
+                  <span className="text-xs font-medium text-[#202923] max-w-[110px] truncate">
+                    {user.full_name}
+                  </span>
+                  <ChevronDown className="w-3 h-3 text-[#526057]" />
                 </button>
+
+                {openMenu === 'account' && (
+                  <div className="absolute right-0 top-11 w-52 bg-white border border-[#D5DCD2] rounded-sm shadow-lg py-1.5 z-50 divide-y divide-[#ECEFE9] text-xs">
+                    <div className="px-4 py-2 text-[#526057]">
+                      Signed in as <strong className="text-[#173D32] uppercase">{user.role}</strong>
+                    </div>
+                    <div className="py-1">
+                      <Link to="/profile" className="block px-4 py-2 hover:bg-[#F6F5EF] font-medium text-[#173D32]">
+                        My Profile
+                      </Link>
+                      <Link to="/my-reports" className="block px-4 py-2 hover:bg-[#F6F5EF] font-medium text-[#173D32]">
+                        My Reports
+                      </Link>
+                      <Link to="/my-activities" className="block px-4 py-2 hover:bg-[#F6F5EF] font-medium text-[#173D32]">
+                        My Activities
+                      </Link>
+                      <Link to="/track-report" className="block px-4 py-2 hover:bg-[#F6F5EF] font-medium text-[#173D32]">
+                        Track a Report
+                      </Link>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="w-full text-left px-4 py-2 text-[#8C3325] hover:bg-[#F6F5EF] flex items-center gap-2 font-medium"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      Sign Out
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <Link
@@ -195,22 +325,28 @@ export function PublicLayout() {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-[#D5DCD2] bg-white px-4 py-4 space-y-1">
+          <div className="lg:hidden border-t border-[#D5DCD2] bg-white px-4 py-4 space-y-1 max-h-[80vh] overflow-y-auto">
             {[
               { to: '/', label: 'Home' },
-              { to: '/water-pollution', label: 'Water Pollution' },
-              { to: '/waste-management', label: 'Waste Management' },
-              { to: '/community-map', label: 'Community Map' },
-              { to: '/community-activities', label: 'Community Activities' },
-              { to: '/awareness', label: 'Environmental Awareness' },
               { to: '/about', label: 'About ECOGUARD' },
+              { to: '/water', label: 'Water Pollution Hub' },
+              { to: '/waste', label: 'Waste Management' },
+              { to: '/calculators', label: 'Environmental Calculators' },
+              { to: '/community-map', label: 'Community Map' },
+              { to: '/projects', label: 'Community Projects' },
+              { to: '/events', label: 'Events & Volunteer Drives' },
+              { to: '/partners', label: 'Partners & Collaboration' },
+              { to: '/news', label: 'News & Stories' },
+              { to: '/awareness', label: 'Awareness Library & Quiz' },
+              { to: '/faq', label: 'FAQ Centre' },
+              { to: '/track-report', label: 'Track Report' },
               { to: '/contact', label: 'Contact' },
             ].map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `block px-3 py-2.5 text-sm font-medium rounded-sm ${
+                  `block px-3 py-2 text-sm font-medium rounded-sm ${
                     isActive
                       ? 'bg-[#173D32] text-white'
                       : 'text-[#202923] hover:bg-[#F6F5EF]'
@@ -229,11 +365,20 @@ export function PublicLayout() {
                 Report an Issue
               </Link>
               {user ? (
-                <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="space-y-2 pt-1">
                   <div className="text-xs text-[#526057]">
                     Signed in as <strong className="text-[#202923]">{user.full_name}</strong> ({user.role})
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Link to="/profile" className="px-3 py-1.5 text-xs border border-[#D5DCD2] rounded-sm">
+                      Profile
+                    </Link>
+                    <Link to="/my-reports" className="px-3 py-1.5 text-xs border border-[#D5DCD2] rounded-sm">
+                      My Reports
+                    </Link>
+                    <Link to="/my-activities" className="px-3 py-1.5 text-xs border border-[#D5DCD2] rounded-sm">
+                      My Activities
+                    </Link>
                     {user.role === 'admin' && (
                       <Link
                         to="/admin"
@@ -245,7 +390,7 @@ export function PublicLayout() {
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="px-3 py-1.5 text-xs font-medium border border-[#D5DCD2] rounded-sm"
+                      className="px-3 py-1.5 text-xs font-medium border border-[#D5DCD2] text-[#8C3325] rounded-sm"
                     >
                       Sign Out
                     </button>
@@ -279,7 +424,6 @@ export function PublicLayout() {
       <footer className="eco-footer-sticky-shell bg-[#173D32] text-[#E6ECE5] border-t border-[#265647]">
         <div className="eco-footer-sticky-track">
           <div className="eco-footer-sticky-panel relative overflow-hidden bg-[#173D32] flex flex-col justify-between">
-            {/* Ambient falling leaves layer (matching EcoSaver footer-module) */}
             <div
               className="eco-leaves-layer pointer-events-none absolute inset-0 overflow-hidden"
               aria-hidden="true"
@@ -311,96 +455,64 @@ export function PublicLayout() {
               ))}
             </div>
 
-            <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
-                <div className="lg:col-span-4 space-y-4">
+            <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
+                <div className="lg:col-span-4 space-y-3">
                   <BrandMark inverted />
-                  <p className="text-sm text-[#C9D6CA] leading-relaxed max-w-sm">
-                    Community Environmental Management System developed as an NSS student civic-technology initiative for local water stewardship, source waste segregation, and documented field action.
+                  <p className="text-xs sm:text-sm text-[#C9D6CA] leading-relaxed max-w-sm">
+                    Community Environmental Management System created as an NSS civic-tech initiative for transparent water observation, source waste segregation, and volunteer fieldwork.
                   </p>
                   <p className="text-xs text-[#A9BFA7] leading-relaxed">
-                    Designed for transparent citizen participation, structured verification workflows, and responsible environmental education.
+                    Civic observation reports are never presented as laboratory-certified water testing.
                   </p>
                 </div>
 
-                <div className="lg:col-span-3 space-y-3">
+                <div className="lg:col-span-3 space-y-2.5">
                   <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A9BFA7]">
-                    Environmental Resources
+                    Action &amp; Tools
                   </h3>
-                  <ul className="space-y-2 text-sm">
-                    <li>
-                      <Link to="/water-pollution" className="hover:text-white transition-colors">
-                        Water Pollution &amp; Reporting
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/waste-management" className="hover:text-white transition-colors">
-                        Waste Segregation Guide
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/awareness" className="hover:text-white transition-colors">
-                        Awareness Library &amp; Quiz
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/community-map" className="hover:text-white transition-colors">
-                        Community Observation Map
-                      </Link>
-                    </li>
+                  <ul className="space-y-1.5 text-xs sm:text-sm">
+                    <li><Link to="/water" className="hover:text-white">Water Pollution Hub</Link></li>
+                    <li><Link to="/waste" className="hover:text-white">Waste Segregation</Link></li>
+                    <li><Link to="/calculators" className="hover:text-white">Environmental Calculators</Link></li>
+                    <li><Link to="/community-map" className="hover:text-white">Community Map</Link></li>
+                    <li><Link to="/track-report" className="hover:text-white">Track a Report</Link></li>
                   </ul>
                 </div>
 
-                <div className="lg:col-span-2 space-y-3">
+                <div className="lg:col-span-2 space-y-2.5">
                   <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A9BFA7]">
-                    Navigation
+                    Community
                   </h3>
-                  <ul className="space-y-2 text-sm">
-                    <li>
-                      <Link to="/report-issue" className="hover:text-white transition-colors">
-                        Report an Issue
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/community-activities" className="hover:text-white transition-colors">
-                        Volunteer Activities
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/about" className="hover:text-white transition-colors">
-                        About NSS Initiative
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/contact" className="hover:text-white transition-colors">
-                        Contact Desk
-                      </Link>
-                    </li>
+                  <ul className="space-y-1.5 text-xs sm:text-sm">
+                    <li><Link to="/projects" className="hover:text-white">Projects</Link></li>
+                    <li><Link to="/events" className="hover:text-white">Events</Link></li>
+                    <li><Link to="/partners" className="hover:text-white">Partners</Link></li>
+                    <li><Link to="/news" className="hover:text-white">News &amp; Stories</Link></li>
+                    <li><Link to="/faq" className="hover:text-white">FAQ Centre</Link></li>
                   </ul>
                 </div>
 
-                <div className="lg:col-span-3 space-y-3">
+                <div className="lg:col-span-3 space-y-2.5">
                   <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A9BFA7]">
-                    Civic &amp; Data Disclaimer
+                    Transparency &amp; Governance
                   </h3>
-                  <p className="text-xs text-[#C9D6CA] leading-relaxed">
-                    Public submissions represent citizen field observations pending coordinator verification. Visual water-pollution reports do not constitute certified laboratory testing or official municipal notices.
-                  </p>
-                  <p className="text-xs text-[#A9BFA7]">
-                    Project Workspace: NSS Civic Technology Prototype
-                  </p>
+                  <ul className="space-y-1.5 text-xs sm:text-sm">
+                    <li><Link to="/privacy" className="hover:text-white">Privacy Policy</Link></li>
+                    <li><Link to="/terms" className="hover:text-white">Terms of Use</Link></li>
+                    <li><Link to="/reporting-guidelines" className="hover:text-white">Reporting Guidelines</Link></li>
+                    <li><Link to="/data-policy" className="hover:text-white">Data &amp; Transparency Policy</Link></li>
+                    <li><Link to="/contact" className="hover:text-white">Contact Desk</Link></li>
+                  </ul>
                 </div>
               </div>
 
-              <div className="mt-10 pt-6 border-t border-[#265647] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#A9BFA7]">
+              <div className="mt-8 pt-5 border-t border-[#265647] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#A9BFA7]">
                 <p>&copy; {new Date().getFullYear()} ECOGUARD — Community Environmental Management System.</p>
                 <div className="flex items-center gap-4">
-                  <Link to="/login" className="hover:text-white transition-colors">
-                    Account Sign In
-                  </Link>
-                  <Link to="/admin" className="hover:text-white transition-colors">
-                    Coordinator Portal
-                  </Link>
+                  <Link to="/about" className="hover:text-white">About</Link>
+                  <Link to="/login" className="hover:text-white">Sign In</Link>
+                  <Link to="/admin" className="hover:text-white">Coordinator Portal</Link>
                 </div>
               </div>
             </div>

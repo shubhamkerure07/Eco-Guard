@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -19,8 +19,8 @@ import {
   ScrollWordReveal,
 } from '@/components/common/MotionPrimitives';
 import { RevealSection } from '@/components/common/RevealSection';
-import { useAuth } from '@/contexts/AuthContext';
 import { AWARENESS_ARTICLES } from '@/data/educationalData';
+import { PublicImpactDashboard } from '@/features/dashboard/PublicImpactDashboard';
 import { dataService } from '@/services/dataService';
 import type { CommunityActivity, EnvironmentalReport, WasteCollectionRecord } from '@/types';
 import { ACTIVITY_CATEGORY_LABELS, ARTICLE_CATEGORY_LABELS, formatDate } from '@/utils/formatters';
@@ -69,7 +69,6 @@ const PROCESS_STEPS = [
 ];
 
 export function HomePage() {
-  const { isDemoMode } = useAuth();
   const [activeProcessIdx, setActiveProcessIdx] = useState(0);
   const [reports, setReports] = useState<EnvironmentalReport[]>([]);
   const [activities, setActivities] = useState<CommunityActivity[]>([]);
@@ -96,31 +95,6 @@ export function HomePage() {
       active = false;
     };
   }, []);
-
-  const impactStats = useMemo(() => {
-    const totalReports = reports.length;
-    const resolvedReports = reports.filter((r) => r.status === 'resolved').length;
-    const waterReports = reports.filter((r) => r.issue_type === 'water_pollution').length;
-    const totalWasteKg = wasteRecords.reduce(
-      (sum, rec) =>
-        sum +
-        Number(rec.wet_waste_kg) +
-        Number(rec.dry_waste_kg) +
-        Number(rec.plastic_waste_kg) +
-        Number(rec.ewaste_kg) +
-        Number(rec.hazardous_kg),
-      0,
-    );
-    const activeVolunteers = activities.reduce((sum, a) => sum + a.registered_count, 0);
-
-    return {
-      totalReports,
-      resolvedReports,
-      waterReports,
-      totalWasteKg: Math.round(totalWasteKg),
-      activeVolunteers,
-    };
-  }, [reports, activities, wasteRecords]);
 
   const activeProcess = PROCESS_STEPS[activeProcessIdx];
   const featuredArticles = AWARENESS_ARTICLES.slice(0, 3);
@@ -427,83 +401,14 @@ export function HomePage() {
         </section>
       </RevealSection>
 
-      {/* SECTION 4: COMMUNITY IMPACT DASHBOARD */}
+      {/* SECTION 4: ADVANCED PUBLIC ENVIRONMENTAL IMPACT DASHBOARD */}
       <RevealSection>
-        <section className="py-16 lg:py-20 border-b border-[#D5DCD2] bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
-                  Documented Activity Ledger
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
-                  Community impact &amp; recorded telemetry
-                </h2>
-              </div>
-              <span
-                className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold border rounded-sm self-start sm:self-auto ${
-                  isDemoMode
-                    ? 'bg-[#D49A42]/12 text-[#845714] border-[#D49A42]/40'
-                    : 'bg-[#32745A]/12 text-[#173D32] border-[#32745A]/30'
-                }`}
-              >
-                {isDemoMode
-                  ? 'Sample Demonstration Data (Not Live Municipal Records)'
-                  : 'Calculated Live from Supabase Database'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D5DCD2] divide-y lg:divide-y-0 lg:divide-x divide-[#D5DCD2] bg-[#FBFBF8]">
-              <div className="p-6">
-                <div className="text-xs font-medium uppercase tracking-wider text-[#526057]">
-                  Logged Observations
-                </div>
-                <div className="font-display text-3xl sm:text-4xl font-bold text-[#173D32] tabular-nums mt-2">
-                  {loading ? '—' : impactStats.totalReports}
-                </div>
-                <div className="text-xs text-[#526057] mt-1 tabular-nums">
-                  {impactStats.waterReports} water-related observations
-                </div>
-              </div>
-
-              <div className="p-6">
-                <div className="text-xs font-medium uppercase tracking-wider text-[#526057]">
-                  Resolved Sites
-                </div>
-                <div className="font-display text-3xl sm:text-4xl font-bold text-[#32745A] tabular-nums mt-2">
-                  {loading ? '—' : impactStats.resolvedReports}
-                </div>
-                <div className="text-xs text-[#526057] mt-1">
-                  Verified &amp; closed in ledger
-                </div>
-              </div>
-
-              <div className="p-6">
-                <div className="text-xs font-medium uppercase tracking-wider text-[#526057]">
-                  Documented Waste Cleared
-                </div>
-                <div className="font-display text-3xl sm:text-4xl font-bold text-[#173D32] tabular-nums mt-2">
-                  {loading ? '—' : `${impactStats.totalWasteKg} kg`}
-                </div>
-                <div className="text-xs text-[#526057] mt-1">
-                  Sorted across 5 recovery streams
-                </div>
-              </div>
-
-              <div className="p-6">
-                <div className="text-xs font-medium uppercase tracking-wider text-[#526057]">
-                  Event Registrations
-                </div>
-                <div className="font-display text-3xl sm:text-4xl font-bold text-[#4B9EB4] tabular-nums mt-2">
-                  {loading ? '—' : impactStats.activeVolunteers}
-                </div>
-                <div className="text-xs text-[#526057] mt-1">
-                  Across {activities.length} scheduled drives
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PublicImpactDashboard
+          reports={reports}
+          activities={activities}
+          wasteRecords={wasteRecords}
+          loading={loading}
+        />
       </RevealSection>
 
       {/* SECTION 5: FEATURED ENVIRONMENTAL ACTIVITIES */}
@@ -520,10 +425,10 @@ export function HomePage() {
                 </h2>
               </div>
               <Link
-                to="/community-activities"
+                to="/events"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
               >
-                View all activities
+                View all events
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -583,7 +488,7 @@ export function HomePage() {
                           </div>
 
                           <Link
-                            to={`/community-activities?event=${encodeURIComponent(act.id)}`}
+                            to={`/events?event=${encodeURIComponent(act.id)}`}
                             className="nav-press-feedback inline-flex items-center justify-center gap-1.5 w-full px-4 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
                           >
                             View &amp; Register
@@ -682,10 +587,16 @@ export function HomePage() {
                 Submit Environmental Report
               </Link>
               <Link
-                to="/community-activities"
+                to="/events"
                 className="text-center px-5 py-3 text-sm font-medium border border-[#6E8F7B] text-white rounded-sm hover:bg-[#235243] transition-colors"
               >
-                Register as Volunteer
+                Register for an Event
+              </Link>
+              <Link
+                to="/calculators"
+                className="text-center px-5 py-2.5 text-xs font-medium text-[#A9BFA7] hover:text-white underline underline-offset-2"
+              >
+                Open Waste &amp; Water Calculators &rarr;
               </Link>
             </div>
           </div>

@@ -1,15 +1,9 @@
 # ECOGUARD — Community Environmental Management System
 
-## Vision
-ECOGUARD is a civic-tech platform built for an NSS (National Service Scheme) community environmental initiative. It empowers citizens, student volunteers, and municipal/NSS coordinators to document water pollution incidents, practice verified waste segregation, participate in local environmental restoration drives, and track verified remediation outcomes.
+## Milestone 2 Expansion (Reference-Inspired Platform Architecture)
+Building upon the Milestone 1 core platform, Milestone 2 expands ECOGUARD into a full civic environmental management platform structured with clear environmental storytelling, calculators, projects, events, partners, news, FAQs, user portal, public impact dashboard, legal transparency pages, and admin content management.
 
-## Target Users
-- **Citizens**: Report water pollution or illegal waste dumping with geolocation and photo evidence; track report status; learn waste segregation and conservation.
-- **Volunteers (NSS & Community)**: Register for cleanup drives, lake restoration campaigns, and workshops; assist in field verification.
-- **Administrators / Coordinators**: Verify incoming reports, reject duplicates/unverified claims with documented reasons, assign field actions, maintain audit status histories, manage activities, and export analytics.
-
-## Core Design & Engineering Constraints
-- **Visual Identity**: Editorial civic-tech (Deep forest `#173D32`, Primary green `#32745A`, Sage `#A9BFA7`, Warm background `#F6F5EF`, Dark text `#202923`, Water blue `#4B9EB4`, Warning `#D49A42`). Sharp editorial surfaces, tabular numerals, `Manrope` / `Plus Jakarta Sans` headings + `Inter` body, Lucide icons only (no emoji UI icons).
-- **Truthfulness & Scientific Integrity**: Never present unverified user submissions as scientifically confirmed contamination. Never fabricate real-world events or official NSS endorsements. Clearly label demonstration mode and sample data whenever Supabase credentials are absent.
-- **Strict Multi-Page Architecture**: React Router with dedicated layouts for Public, Auth, and Admin shells.
-- **Backend & Security**: Normalized Supabase PostgreSQL schema with strict Row Level Security (RLS), validated file uploads, no frontend service-role keys, and a transparent, clearly labelled Demonstration Mode fallback backed by local persistence when `.env` credentials are not configured.
+## Architectural Principles
+- **Original Identity**: Deep forest (`#173D32`), primary green (`#32745A`), sage (`#A9BFA7`), warm off-white (`#F6F5EF`), ink (`#202923`), water blue (`#4B9EB4`), warning (`#D49A42`). No copied third-party branding, assets, or copy.
+- **Scientific & Civic Honesty**: Unverified citizen observations are never framed as confirmed laboratory tests; prospective/demo partners, projects, events, and articles are transparently marked; calculators disclose estimation formulas clearly.
+- **Backwards Compatibility**: Preserves all Milestone 1 routes (`/water-pollution`, `/waste-management`, `/community-activities`, `/admin/activities`, `/admin/volunteers`) alongside new canonical routes (`/water`, `/waste`, `/events`, `/projects`, `/partners`, `/news`, `/calculators`, `/faq`, `/profile`, `/my-reports`, `/my-activities`, `/track-report`, `/admin/projects`, `/admin/events`, `/admin/partners`, `/admin/users`, `/admin/content`).

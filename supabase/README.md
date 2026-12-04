@@ -6,6 +6,7 @@
    1. `supabase/migrations/001_initial_schema.sql`
    2. `supabase/migrations/002_rls_and_storage.sql`
    3. *(Optional for staging)* `supabase/migrations/003_seed_demo_data.sql`
+   4. `supabase/migrations/004_milestone2_expansion.sql`
 
 ## 2. Configure Environment Variables
 1. Copy `.env.example` to `.env.local` in the project root.

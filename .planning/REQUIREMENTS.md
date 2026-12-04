@@ -1,15 +1,14 @@
-# ECOGUARD Requirements
+# ECOGUARD Requirements (Milestones 1 & 2)
 
-## Functional Requirements
-- **REQ-01 (Multi-Page Routing & Navigation)**: Separate routes for `/`, `/water-pollution`, `/waste-management`, `/report-issue`, `/community-map`, `/community-activities`, `/awareness`, `/about`, `/contact`, `/login`, `/register`, and `/admin/*` (`/admin`, `/admin/reports`, `/admin/activities`, `/admin/volunteers`, `/admin/analytics`, `/admin/settings`). Responsive desktop/mobile header and structured civic footer.
-- **REQ-02 (Editorial Home Page)**: 7 distinct sections — Hero, Environmental Challenges, How ECOGUARD Works (4-step process), Community Impact stats (explicitly labelled sample vs live DB), Featured Environmental Activities, Environmental Knowledge articles, and Community CTA.
-- **REQ-03 (Water Pollution Hub & Form)**: Educational breakdown (sources, types, ecosystem effects, prevention), reported water locations list, and validated water-specific reporting form with scientific verification disclaimer.
-- **REQ-04 (Waste Management & Segregation Widget)**: Guide for wet, dry, plastic, e-waste, and hazardous waste, composting & recycling guidance, plus an interactive searchable/filterable waste segregation selector widget.
-- **REQ-05 (Multi-Step Issue Reporting Wizard)**: 5-step wizard (`/report-issue`) with issue type, location + optional explicit browser geolocation, category/details/date, image upload with preview & file validation, review & submit generating unique reference ID (`EG-YYYY-XXXX`) and report tracking lookup.
-- **REQ-06 (Interactive Community Map)**: Leaflet + OpenStreetMap map (`/community-map`) with color-coded markers (Blue: water, Orange: waste, Green: resolved), clustering/grouping, location search, category & status filters, selected detail drawer/panel, and explicit demonstration-data labelling when applicable.
-- **REQ-07 (Community Activities & Registration)**: Upcoming drives/workshops (`/community-activities`) with category filtering, capacity tracking, detail modal, and DB/store-backed registration.
-- **REQ-08 (Environmental Awareness Centre & Quiz)**: Searchable/filterable educational articles with reading times (`/awareness`), plus an interactive multi-question quiz with scoring, explanations, and restart.
-- **REQ-09 (About & Contact)**: NSS initiative context (no fabricated institutional claims), mission/objectives/team info (`/about`), and validated contact form storing messages (`/contact`).
-- **REQ-10 (Authentication & RBAC)**: Supabase Auth integration (plus transparent demo role switcher only in demo mode) for Citizen, Volunteer, and Administrator roles (`/login`, `/register`, session persistence, password reset request, protected admin routes).
-- **REQ-11 (Admin Operations Dashboard)**: Dedicated Admin sidebar shell with live computed KPIs, 4 Recharts visualizations, Reports workflow (search, filter, sort, photo/coords inspection, verify, reject with reason, assign action, status timeline history), Activities CRUD + registrations view, Volunteers directory, Analytics with date/category filters & CSV export, and Settings/System mode status.
-- **REQ-12 (Supabase Schema & Security)**: SQL migrations for `profiles`, `reports`, `report_images`, `report_status_history`, `activities`, `activity_registrations`, `waste_records`, `awareness_articles`, `contact_messages`, indexes, constraints, RLS policies, and Storage bucket policies.
+- **REQ-01..12**: Milestone 1 core reporting wizard, Leaflet map, segregation selector, Supabase schema, auth, and admin triage (Complete).
+- **REQ-13 (Expanded Navigation & UX Primitives)**: Persistent navigation with logical groupings, breadcrumbs, toast notifications, confirmation dialogs, loading skeletons, empty/error states.
+- **REQ-14 (Comprehensive About Experience)**: All 10 editorial sections + exact Mission, Vision, and 6 Core Values (`Integrity`, `Environmental Responsibility`, `Community Participation`, `Transparency`, `Accountability`, `Collaboration`) with no unverified institutional claims.
+- **REQ-15 (Environmental Calculator Centre `/calculators`)**: Waste Impact Calculator + Household Water Usage Calculator with transparent formulas, reset/edit, and downloadable summary report.
+- **REQ-16 (Community Projects `/projects`, `/projects/:slug`)**: 7 categories, Planned/Ongoing/Completed status tracking, timeline, objectives, progress %, participation details, and before-and-after evidence.
+- **REQ-17 (Events Platform `/events`)**: Upcoming & past events, search, category/date/format filters, event detail modal/view, volunteer registration, confirmation, and user cancellation.
+- **REQ-18 (Partners & Collaboration `/partners`)**: 6 partner categories, prospective/sample labeling, partnership inquiry submission, admin approval gate.
+- **REQ-19 (News & Community Stories `/news`, `/news/:slug`)**: Featured story, category filters, search, detail view with author & publication date, related articles, admin publish/edit/archive.
+- **REQ-20 (FAQ & Legal Pages `/faq`, `/privacy`, `/terms`, `/reporting-guidelines`, `/data-policy`)**: Searchable accordion FAQ across 7 categories + original Indian civic-tech policies.
+- **REQ-21 (Advanced Public Impact Dashboard)**: Filterable by date, issue category, location, and status with monthly trends and transparent data labelling.
+- **REQ-22 (User Portal & Standalone Tracking)**: `/profile`, `/my-reports`, `/my-activities`, `/track-report`.
+- **REQ-23 (Admin CMS & Expansion)**: `/admin/projects`, `/admin/events`, `/admin/partners`, `/admin/users`, `/admin/content` backed by SQL migration `004_milestone2_expansion.sql` and RLS policies.

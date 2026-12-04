@@ -3,16 +3,22 @@
 ## Architecture Overview
 ECOGUARD is built with React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Recharts, Leaflet, React Hook Form + Zod, and Supabase.
 
-## Phase Checklist
-- [x] **Phase 1**: Project architecture, design tokens (`#173D32`, `#32745A`, `#A9BFA7`, `#F6F5EF`, `#202923`, `#4B9EB4`, `#D49A42`), global navigation, all 17 route paths, Supabase SQL migrations
-- [x] **Phase 2**: Public editorial pages (Home, Water Pollution, Waste Management, About, Contact) with documentary environmental photography
-- [x] **Phase 3**: Interactive features (5-step Report Wizard + status tracker, Waste Segregation Selector, Leaflet Community Map, Activities Registration, Awareness Library & Quiz)
-- [x] **Phase 4**: Supabase auth, RBAC (`citizen`, `volunteer`, `admin`), database service layer, RLS migrations (`001_initial_schema.sql`, `002_rls_and_storage.sql`), and labelled Demonstration Mode
-- [x] **Phase 5**: Admin dashboard (`/admin`, `/admin/reports`, `/admin/activities`, `/admin/volunteers`, `/admin/analytics`, `/admin/settings`) with Recharts visualizations, photo/coordinate inspection, verification/rejection audit log, activity CRUD, and CSV export
-- [x] **Phase 6**: End-to-end TypeScript & Vite build verification, browser QA across all public/auth/admin routes, responsive layout verification, and UI polish fixes
+## Milestone 1 (Completed)
+- Core design system, custom brand emblem, Public & Admin shells
+- Water Pollution hub (`/water`, `/water-pollution`), Waste Management & Segregation Selector (`/waste`, `/waste-management`), 5-step Report Issue Wizard (`/report-issue`), Leaflet Community Map (`/community-map`), Environmental Awareness Centre & Quiz (`/awareness`)
+- Supabase schema (`001_initial_schema.sql`, `002_rls_and_storage.sql`, `003_seed_demo_data.sql`) + Demonstration Mode
 
-## Browser QA Verification & Fixes Applied
-- Verified zero console errors and zero failed network/image requests across all inspected routes.
-- Verified desktop (`1280px`) and mobile (`390px`) layouts without horizontal overflow.
-- Verified 5-step Report Issue submission (`EG-2026-1832`), tracker timeline, Leaflet map filtering, Waste Segregation Selector search & filtering, Activity modal registration, Awareness quiz scoring, and Admin verification/analytics flows.
-- Fixed Stage card explicit text color contrast on `/` (`HomePage.tsx`), switched Home page to eager import (`App.tsx`) to eliminate initial load delay, and unified `40px` height & alignment on `/admin/reports` filter toolbar (`AdminReportsPage.tsx`).
+## Milestone 2 (Reference-Inspired Expansion — Completed)
+- [x] **SQL Migration (`004_milestone2_expansion.sql`)**: Added `projects`, `partners`, `partnership_inquiries`, `news_articles`, `faqs`, `activities.event_format`, and self-cancellation RLS policy
+- [x] **UX Primitives**: `ToastProvider` notifications, `ConfirmDialog` modals, `Breadcrumbs`, and loading `Skeleton` components
+- [x] **Expanded About (`/about`)**: All 10 editorial sections, exact Mission/Vision statements, 6 interactive Core Values, NSS transparency disclosure, and Future Goals
+- [x] **Calculators Centre (`/calculators`)**: Waste Impact Calculator & Household Water Usage Estimator with transparent formulas, reset/edit, and downloadable `.txt` reports
+- [x] **Community Projects (`/projects`, `/projects/:slug`)**: 7 categories, Planned/Ongoing/Completed filtering, objectives, progress %, participation info, and before/after evidence
+- [x] **Events Platform (`/events`, `/community-activities`)**: Upcoming & Past views, search, category/format/date filters, modal registration, and user registration cancellation
+- [x] **Partners & Collaboration (`/partners`)**: 6 partner categories, prospective/sample badges, and Partnership Inquiry form requiring admin approval
+- [x] **News & Stories (`/news`, `/news/:slug`)**: Featured story, category filters, search, detail view, author attribution, and related articles
+- [x] **FAQ & Transparency Policies (`/faq`, `/privacy`, `/terms`, `/reporting-guidelines`, `/data-policy`)**: Searchable accordion FAQ + original Indian civic-tech governance pages
+- [x] **Advanced Public Impact Dashboard (`/` & `PublicImpactDashboard.tsx`)**: Filterable by location, category, status, and date with monthly trends
+- [x] **User Portal (`/profile`, `/my-reports`, `/my-activities`, `/track-report`)**: Account editing, personal report ledger, event registration cancellation, and standalone reference lookup
+- [x] **Admin CMS & Expansion**: `/admin/projects`, `/admin/events`, `/admin/partners`, `/admin/users`, `/admin/content`
+- [x] **Final Verification**: Production build (`tsc -b && vite build`) passed cleanly and all routes verified in live browser across desktop and mobile viewports

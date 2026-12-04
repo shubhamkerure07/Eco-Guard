@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { DEMO_PROFILES } from '@/data/demoData';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { dataService } from '@/services/dataService';
 import type { Profile, UserRole } from '@/types';
 
 const DEMO_SESSION_KEY = 'ecoguard_demo_v1_session';
@@ -20,6 +21,12 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   signInAsDemoRole: (role: UserRole) => void;
+  updateProfile: (updates: {
+    full_name: string;
+    nss_unit?: string;
+    phone?: string;
+    ward_or_area?: string;
+  }) => Promise<Profile>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -185,6 +192,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(target);
   };
 
+  const updateProfile = async (updates: {
+    full_name: string;
+    nss_unit?: string;
+    phone?: string;
+    ward_or_area?: string;
+  }) => {
+    if (!user) throw new Error('You must be signed in to update your profile.');
+    const updated = await dataService.updateOwnProfile(user.id, updates);
+    const merged: Profile = {
+      ...user,
+      ...updated,
+      email: user.email,
+      role: user.role,
+    };
+    setUser(merged);
+    if (isDemoMode) {
+      localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(merged));
+    }
+    return merged;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -196,6 +224,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signOut,
         requestPasswordReset,
         signInAsDemoRole,
+        updateProfile,
       }}
     >
       {children}

@@ -81,7 +81,14 @@ export type ActivityCategory =
   | 'cleanup_drive'
   | 'lake_restoration'
   | 'waste_workshop'
-  | 'tree_awareness';
+  | 'tree_awareness'
+  | 'seminar'
+  | 'awareness_campaign'
+  | 'water_conservation'
+  | 'waste_segregation'
+  | 'community_activity';
+
+export type EventFormat = 'in_person' | 'online' | 'hybrid';
 
 export type ActivityStatus = 'draft' | 'published' | 'cancelled' | 'completed';
 
@@ -90,7 +97,9 @@ export interface CommunityActivity {
   title: string;
   slug: string;
   category: ActivityCategory;
+  event_format?: EventFormat;
   description: string;
+  past_summary?: string | null;
   event_date: string;
   location: string;
   organizer: string;
@@ -183,4 +192,117 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
+}
+
+export type ProjectCategory =
+  | 'lake_restoration'
+  | 'river_cleanup'
+  | 'plastic_reduction'
+  | 'waste_segregation'
+  | 'community_composting'
+  | 'water_conservation'
+  | 'environmental_education';
+
+export type ProjectStatus = 'planned' | 'ongoing' | 'completed';
+
+export interface CommunityProject {
+  id: string;
+  slug: string;
+  title: string;
+  category: ProjectCategory;
+  status: ProjectStatus;
+  description: string;
+  location: string;
+  timeline: string;
+  organizer: string;
+  objectives: string[];
+  progress_percent: number;
+  progress_summary: string;
+  participation_info: string;
+  image_url: string;
+  before_image_url?: string | null;
+  before_caption?: string | null;
+  after_image_url?: string | null;
+  after_caption?: string | null;
+  is_demo: boolean;
+  created_at: string;
+}
+
+export type PartnerCategory =
+  | 'educational_institution'
+  | 'nss_unit'
+  | 'environmental_ngo'
+  | 'recycling_organization'
+  | 'community_group'
+  | 'government_municipal';
+
+export type PartnerStatus = 'prospective' | 'approved' | 'declined';
+
+export interface PartnerEntry {
+  id: string;
+  name: string;
+  category: PartnerCategory;
+  description: string;
+  location: string;
+  contact_reference?: string | null;
+  status: PartnerStatus;
+  is_demo: boolean;
+  created_at: string;
+}
+
+export interface PartnershipInquiry {
+  id: string;
+  organization_name: string;
+  contact_person: string;
+  email: string;
+  organization_type: PartnerCategory;
+  proposed_collaboration: string;
+  message: string;
+  status: 'pending' | 'approved' | 'declined';
+  created_at: string;
+}
+
+export type NewsCategory =
+  | 'environmental_news'
+  | 'cleanup_stories'
+  | 'project_updates'
+  | 'educational_articles'
+  | 'water_protection_tips'
+  | 'waste_management_guides';
+
+export type NewsStatus = 'published' | 'draft' | 'archived';
+
+export interface NewsArticle {
+  id: string;
+  slug: string;
+  title: string;
+  category: NewsCategory;
+  summary: string;
+  content: string[];
+  author: string;
+  image_url: string;
+  is_featured: boolean;
+  status: NewsStatus;
+  is_demo: boolean;
+  published_at: string;
+}
+
+export type FaqCategory =
+  | 'general'
+  | 'water_pollution'
+  | 'waste_management'
+  | 'reporting_issues'
+  | 'user_accounts'
+  | 'volunteers'
+  | 'privacy';
+
+export interface FaqItem {
+  id: string;
+  category: FaqCategory;
+  question: string;
+  answer: string;
+  related_path?: string | null;
+  related_label?: string | null;
+  sort_order: number;
+  is_published: boolean;
 }

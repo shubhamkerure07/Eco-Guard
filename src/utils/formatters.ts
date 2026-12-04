@@ -1,4 +1,14 @@
-import type { ActivityCategory, ArticleCategory, ReportStatus } from '@/types';
+import type {
+  ActivityCategory,
+  ArticleCategory,
+  EventFormat,
+  FaqCategory,
+  NewsCategory,
+  PartnerCategory,
+  ProjectCategory,
+  ProjectStatus,
+  ReportStatus,
+} from '@/types';
 
 export function formatDate(dateString: string): string {
   const date = new Date(dateString);
@@ -65,10 +75,21 @@ export const REPORT_STATUS_META: Record<
 };
 
 export const ACTIVITY_CATEGORY_LABELS: Record<ActivityCategory, string> = {
-  cleanup_drive: 'Cleanup Drive',
+  cleanup_drive: 'Cleanup',
   lake_restoration: 'Lake Restoration',
-  waste_workshop: 'Segregation Workshop',
-  tree_awareness: 'Tree & Watershed Event',
+  waste_workshop: 'Workshop',
+  tree_awareness: 'Tree & Watershed',
+  seminar: 'Seminar',
+  awareness_campaign: 'Awareness Campaign',
+  water_conservation: 'Water Conservation',
+  waste_segregation: 'Waste Segregation',
+  community_activity: 'Community Activity',
+};
+
+export const EVENT_FORMAT_LABELS: Record<EventFormat, string> = {
+  in_person: 'In-Person Field Event',
+  online: 'Online Session',
+  hybrid: 'Hybrid (Field + Stream)',
 };
 
 export const ARTICLE_CATEGORY_LABELS: Record<ArticleCategory, string> = {
@@ -76,4 +97,60 @@ export const ARTICLE_CATEGORY_LABELS: Record<ArticleCategory, string> = {
   waste_segregation: 'Waste Segregation',
   plastic_reduction: 'Plastic Reduction',
   recycling: 'Recycling & Composting',
+};
+
+export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory, string> = {
+  lake_restoration: 'Lake Restoration Awareness',
+  river_cleanup: 'River Cleanup',
+  plastic_reduction: 'Plastic Reduction',
+  waste_segregation: 'Waste Segregation Campaigns',
+  community_composting: 'Community Composting',
+  water_conservation: 'Water Conservation',
+  environmental_education: 'Environmental Education',
+};
+
+export const PROJECT_STATUS_META: Record<
+  ProjectStatus,
+  { label: string; badgeClass: string }
+> = {
+  planned: {
+    label: 'Planned',
+    badgeClass: 'bg-[#4B9EB4]/15 text-[#1E5666] border-[#4B9EB4]/35',
+  },
+  ongoing: {
+    label: 'Ongoing',
+    badgeClass: 'bg-[#D49A42]/15 text-[#845714] border-[#D49A42]/35',
+  },
+  completed: {
+    label: 'Completed',
+    badgeClass: 'bg-[#32745A]/15 text-[#173D32] border-[#32745A]/30',
+  },
+};
+
+export const PARTNER_CATEGORY_LABELS: Record<PartnerCategory, string> = {
+  educational_institution: 'Educational Institutions',
+  nss_unit: 'NSS Units',
+  environmental_ngo: 'Environmental NGOs',
+  recycling_organization: 'Recycling Organizations',
+  community_group: 'Community Groups',
+  government_municipal: 'Government & Municipal Bodies',
+};
+
+export const NEWS_CATEGORY_LABELS: Record<NewsCategory, string> = {
+  environmental_news: 'Environmental News',
+  cleanup_stories: 'Community Cleanup Stories',
+  project_updates: 'Project Updates',
+  educational_articles: 'Educational Articles',
+  water_protection_tips: 'Water Protection Tips',
+  waste_management_guides: 'Waste Management Guides',
+};
+
+export const FAQ_CATEGORY_LABELS: Record<FaqCategory, string> = {
+  general: 'General',
+  water_pollution: 'Water Pollution',
+  waste_management: 'Waste Management',
+  reporting_issues: 'Reporting Issues',
+  user_accounts: 'User Accounts',
+  volunteers: 'Volunteers',
+  privacy: 'Privacy & Data',
 };
