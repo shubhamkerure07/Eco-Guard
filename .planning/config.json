@@ -1,0 +1,11 @@
+{
+  "projectName": "ECOGUARD",
+  "workflowMode": "gsd",
+  "activeSkills": [
+    "senior-fullstack",
+    "database-design",
+    "security-auditor",
+    "clean-code",
+    "web-performance-optimization"
+  ]
+}

@@ -1,0 +1,407 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  RotateCcw,
+  Search,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { MotionReveal } from '@/components/common/MotionPrimitives';
+import { AWARENESS_ARTICLES, QUIZ_QUESTIONS } from '@/data/educationalData';
+import { dataService } from '@/services/dataService';
+import type { ArticleCategory, AwarenessArticle } from '@/types';
+import { ARTICLE_CATEGORY_LABELS, formatDate } from '@/utils/formatters';
+
+const ARTICLE_CATEGORIES: Array<{ value: ArticleCategory | 'all'; label: string }> = [
+  { value: 'all', label: 'All Topics' },
+  { value: 'water_conservation', label: 'Water Conservation' },
+  { value: 'waste_segregation', label: 'Waste Segregation' },
+  { value: 'plastic_reduction', label: 'Plastic Reduction' },
+  { value: 'recycling', label: 'Recycling & Composting' },
+];
+
+export function AwarenessPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [articles, setArticles] = useState<AwarenessArticle[]>(AWARENESS_ARTICLES);
+  const [category, setCategory] = useState<ArticleCategory | 'all'>('all');
+  const [search, setSearch] = useState('');
+  const [readingArticle, setReadingArticle] = useState<AwarenessArticle | null>(null);
+
+  // Interactive Quiz State
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [quizCompleted, setQuizCompleted] = useState(false);
+
+  useEffect(() => {
+    dataService.listAwarenessArticles().then((list) => {
+      setArticles(list);
+      const slugParam = searchParams.get('article');
+      if (slugParam) {
+        const match = list.find((a) => a.slug === slugParam);
+        if (match) setReadingArticle(match);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const filteredArticles = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return articles.filter((a) => {
+      if (category !== 'all' && a.category !== category) return false;
+      if (!q) return true;
+      return (
+        a.title.toLowerCase().includes(q) ||
+        a.summary.toLowerCase().includes(q) ||
+        a.content.some((p) => p.toLowerCase().includes(q))
+      );
+    });
+  }, [articles, category, search]);
+
+  const activeQuestion = QUIZ_QUESTIONS[currentIdx];
+  const chosenOption = selectedAnswers[activeQuestion.id];
+  const hasAnsweredCurrent = chosenOption !== undefined;
+
+  const quizScore = useMemo(() => {
+    return QUIZ_QUESTIONS.reduce((score, q) => {
+      return selectedAnswers[q.id] === q.correctIndex ? score + 1 : score;
+    }, 0);
+  }, [selectedAnswers]);
+
+  const handleSelectOption = (optIdx: number) => {
+    if (hasAnsweredCurrent) return;
+    setSelectedAnswers((prev) => ({ ...prev, [activeQuestion.id]: optIdx }));
+  };
+
+  const handleNextQuestion = () => {
+    if (currentIdx + 1 < QUIZ_QUESTIONS.length) {
+      setCurrentIdx((i) => i + 1);
+    } else {
+      setQuizCompleted(true);
+    }
+  };
+
+  const restartQuiz = () => {
+    setSelectedAnswers({});
+    setCurrentIdx(0);
+    setQuizCompleted(false);
+  };
+
+  return (
+    <div>
+      {/* Header */}
+      <section className="bg-white border-b border-[#D5DCD2]">
+        <MotionReveal variant="fade-down" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+          <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
+            Civic Environmental Literacy
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#173D32] max-w-2xl">
+            Environmental Awareness Centre
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-[#4A554E] max-w-2xl leading-relaxed">
+            Evidence-based guides for households and student volunteers on watershed runoff, source segregation, plastic reduction, and responsible recycling—plus an interactive knowledge quiz.
+          </p>
+        </MotionReveal>
+      </section>
+
+      {/* Searchable Educational Library */}
+      <section className="py-12 border-b border-[#D5DCD2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-2">
+              {ARTICLE_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.value}
+                  type="button"
+                  onClick={() => setCategory(cat.value)}
+                  className={`px-3 py-1.5 text-xs font-semibold border rounded-sm transition-colors ${
+                    category === cat.value
+                      ? 'bg-[#173D32] text-white border-[#173D32]'
+                      : 'bg-white text-[#3D4A42] border-[#D5DCD2] hover:border-[#173D32]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full md:w-72">
+              <Search className="w-4 h-4 text-[#526057] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search articles & guides..."
+                aria-label="Search awareness articles"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-[#C6D0C3] bg-white rounded-sm focus:outline-none focus:border-[#173D32]"
+              />
+            </div>
+          </div>
+
+          {filteredArticles.length === 0 ? (
+            <div className="bg-white border border-[#D5DCD2] rounded-sm p-8 text-sm text-[#526057]">
+              No articles match your search criteria.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredArticles.map((article, idx) => (
+                <MotionReveal key={article.id} variant="fade-up" delayMs={idx * 70}>
+                  <article className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden flex flex-col h-full">
+                    <div className="h-44 overflow-hidden bg-[#ECEFE8]">
+                      <img
+                        src={article.image_url}
+                        alt={article.title}
+                        width={600}
+                        height={400}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs mb-2">
+                          <span className="font-semibold uppercase tracking-wider text-[#32745A]">
+                            {ARTICLE_CATEGORY_LABELS[article.category]}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#526057] tabular-nums">
+                            <Clock className="w-3 h-3" />
+                            {article.reading_time_minutes} min read
+                          </span>
+                        </div>
+                        <h2 className="font-display text-lg font-bold text-[#173D32] leading-snug mb-2">
+                          {article.title}
+                        </h2>
+                        <p className="text-xs text-[#4A554E] leading-relaxed">
+                          {article.summary}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReadingArticle(article);
+                          setSearchParams({ article: article.slug });
+                        }}
+                        className="nav-press-feedback inline-flex items-center gap-2 text-sm font-semibold text-[#173D32] hover:text-[#32745A] pt-2 border-t border-[#ECEFE9]"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        Read Full Guide
+                      </button>
+                    </div>
+                  </article>
+                </MotionReveal>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Interactive Environmental Knowledge Quiz */}
+      <section className="py-14 bg-[#ECEFE8]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
+            <div className="px-6 py-5 bg-[#173D32] text-white flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A9BFA7]">
+                  <HelpCircle className="w-4 h-4" />
+                  Interactive Knowledge Check
+                </div>
+                <h2 className="font-display text-xl font-bold mt-0.5">
+                  Citizen Environmental Literacy Quiz
+                </h2>
+              </div>
+              {!quizCompleted && (
+                <div className="text-xs font-mono bg-[#235243] px-3 py-1.5 rounded-sm tabular-nums">
+                  Question {currentIdx + 1} / {QUIZ_QUESTIONS.length}
+                </div>
+              )}
+            </div>
+
+            <div className="p-6 sm:p-8">
+              {quizCompleted ? (
+                <div className="space-y-6">
+                  <div className="p-6 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[#526057]">
+                        Your Final Score
+                      </div>
+                      <div className="font-display text-3xl font-bold text-[#173D32] tabular-nums mt-1">
+                        {quizScore} / {QUIZ_QUESTIONS.length}{' '}
+                        <span className="text-base font-normal text-[#526057]">
+                          ({Math.round((quizScore / QUIZ_QUESTIONS.length) * 100)}%)
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={restartQuiz}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      Restart Quiz
+                    </button>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="font-display text-base font-bold text-[#173D32]">
+                      Answer Review &amp; Explanations
+                    </h3>
+                    {QUIZ_QUESTIONS.map((q, idx) => {
+                      const picked = selectedAnswers[q.id];
+                      const correct = picked === q.correctIndex;
+                      return (
+                        <div
+                          key={q.id}
+                          className="p-4 border border-[#D5DCD2] rounded-sm space-y-1.5 text-xs"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-semibold text-[#173D32]">
+                              {idx + 1}. {q.question}
+                            </span>
+                            {correct ? (
+                              <CheckCircle2 className="w-4 h-4 text-[#32745A] shrink-0" />
+                            ) : (
+                              <XCircle className="w-4 h-4 text-[#8C3325] shrink-0" />
+                            )}
+                          </div>
+                          <div className="text-[#526057]">
+                            <strong>Correct Answer:</strong> {q.options[q.correctIndex]}
+                          </div>
+                          <p className="text-[#4A554E] leading-relaxed">{q.explanation}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#32745A]">
+                      Topic: {activeQuestion.topic}
+                    </span>
+                    <h3 className="font-display text-xl font-bold text-[#173D32] mt-1">
+                      {activeQuestion.question}
+                    </h3>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {activeQuestion.options.map((option, idx) => {
+                      const isPicked = chosenOption === idx;
+                      const isCorrect = idx === activeQuestion.correctIndex;
+                      let optionStyle =
+                        'border-[#D5DCD2] bg-white hover:border-[#173D32] text-[#202923]';
+
+                      if (hasAnsweredCurrent) {
+                        if (isCorrect) {
+                          optionStyle = 'border-[#32745A] bg-[#32745A]/12 text-[#173D32] font-medium';
+                        } else if (isPicked && !isCorrect) {
+                          optionStyle = 'border-[#8C3325] bg-[#A64B3C]/10 text-[#8C3325]';
+                        } else {
+                          optionStyle = 'border-[#ECEFE9] bg-[#FBFBF8] text-[#526057]';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          disabled={hasAnsweredCurrent}
+                          onClick={() => handleSelectOption(idx)}
+                          className={`w-full text-left px-4 py-3 text-sm border rounded-sm transition-colors flex items-center justify-between gap-3 ${optionStyle}`}
+                        >
+                          <span>{option}</span>
+                          {hasAnsweredCurrent && isCorrect && (
+                            <CheckCircle2 className="w-4 h-4 text-[#32745A] shrink-0" />
+                          )}
+                          {hasAnsweredCurrent && isPicked && !isCorrect && (
+                            <XCircle className="w-4 h-4 text-[#8C3325] shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {hasAnsweredCurrent && (
+                    <div className="p-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm space-y-3">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[#173D32]">
+                        {chosenOption === activeQuestion.correctIndex ? 'Correct' : 'Explanation'}
+                      </div>
+                      <p className="text-sm text-[#3D4A42] leading-relaxed">
+                        {activeQuestion.explanation}
+                      </p>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={handleNextQuestion}
+                          className="px-5 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                        >
+                          {currentIdx + 1 < QUIZ_QUESTIONS.length
+                            ? 'Next Question'
+                            : 'View Final Score'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Article Reader Modal */}
+      {readingArticle && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="article-reader-title"
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <article className="bg-white border border-[#D5DCD2] rounded-sm max-w-2xl w-full overflow-hidden my-8">
+            <div className="h-52 relative bg-[#173D32]">
+              <img
+                src={readingArticle.image_url}
+                alt={readingArticle.title}
+                className="w-full h-full object-cover opacity-85"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setReadingArticle(null);
+                  setSearchParams({});
+                }}
+                aria-label="Close article reader"
+                className="absolute top-3 right-3 p-2 bg-white/95 text-[#173D32] rounded-sm border border-[#D5DCD2]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-6 sm:p-8 space-y-4 max-h-[65vh] overflow-y-auto">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#526057]">
+                <span className="font-semibold uppercase tracking-wider text-[#32745A]">
+                  {ARTICLE_CATEGORY_LABELS[readingArticle.category]}
+                </span>
+                <span>&middot;</span>
+                <span className="tabular-nums">{readingArticle.reading_time_minutes} min read</span>
+                <span>&middot;</span>
+                <span className="tabular-nums">{formatDate(readingArticle.published_at)}</span>
+              </div>
+              <h2 id="article-reader-title" className="font-display text-2xl font-bold text-[#173D32]">
+                {readingArticle.title}
+              </h2>
+              <div className="text-xs text-[#526057]">By {readingArticle.author}</div>
+              <div className="space-y-4 text-sm sm:text-base text-[#3D4A42] leading-relaxed pt-2 border-t border-[#ECEFE9]">
+                {readingArticle.content.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+            </div>
+          </article>
+        </div>
+      )}
+    </div>
+  );
+}

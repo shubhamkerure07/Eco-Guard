@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-forest-deep: #173D32;
+  --color-forest-primary: #32745A;
+  --color-sage: #A9BFA7;
+  --color-warm-bg: #F6F5EF;
+  --color-ink: #202923;
+  --color-water: #4B9EB4;
+  --color-warning: #D49A42;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #202923;
+    background-color: #F6F5EF;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* EcoSaver-inspired navigation & interactive press micro-feedback */
+.nav-press-feedback {
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.nav-press-feedback:active {
+  transform: scale(0.97);
+}
+
+/* Base editorial reveal animation */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Multi-directional Framer-style scroll reveal variants */
+.motion-reveal {
+  will-change: transform, opacity;
+  transition-property: opacity, transform;
+  transition-duration: 680ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.motion-reveal[data-variant="fade-up"] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.motion-reveal[data-variant="fade-down"] {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+
+.motion-reveal[data-variant="slide-left"] {
+  opacity: 0;
+  transform: translateX(-50px);
+}
+
+.motion-reveal[data-variant="slide-right"] {
+  opacity: 0;
+  transform: translateX(50px);
+}
+
+.motion-reveal[data-variant="zoom-in"] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.motion-reveal[data-variant="card-pop"] {
+  opacity: 0;
+  transform: translateY(50px) scale(0.9);
+  transition-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.motion-reveal[data-variant="spin-pop"] {
+  opacity: 0;
+  transform: scale(0) rotate(-180deg);
+  transition-duration: 720ms;
+  transition-timing-function: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.motion-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+}
+
+/* Carousel concentric pointer cue ring */
+@keyframes eco-pointer-ripple {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.eco-pointer-ring {
+  animation: eco-pointer-ripple 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.eco-pointer-ring-delay-1 {
+  animation-delay: 0.45s;
+}
+
+.eco-pointer-ring-delay-2 {
+  animation-delay: 0.9s;
+}
+
+/* Gentle floating motion for hero emblem */
+@keyframes eco-gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.eco-gentle-float {
+  animation: eco-gentle-float 5.5s ease-in-out infinite;
+}
+
+/* Sticky Reveal Footer + Falling Leaves Layer (adapted from EcoSaver footer module) */
+.eco-footer-sticky-shell,
+.eco-footer-sticky-track,
+.eco-footer-sticky-panel {
+  position: relative;
+}
+
+@media (min-width: 1024px) and (min-height: 760px) {
+  .eco-footer-sticky-shell {
+    clip-path: polygon(0% 0, 100% 0%, 100% 100%, 0 100%);
+    height: 440px;
+  }
+
+  .eco-footer-sticky-track {
+    height: calc(100vh + 440px);
+    top: -100vh;
+  }
+
+  .eco-footer-sticky-panel {
+    height: 440px;
+    position: sticky;
+    top: calc(100vh - 440px);
+  }
+}
+
+.eco-leaves-layer {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .eco-leaves-layer {
+    display: block;
+  }
+}
+
+.eco-leaf {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: eco-footer-leaf-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  position: absolute;
+  top: -10%;
+}
+
+@keyframes eco-footer-leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-10%) rotate(0deg);
+  }
+  12% {
+    opacity: 0.45;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+/* Card enter micro-animation for tab/value swaps */
+@keyframes eco-panel-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.eco-panel-swap {
+  animation: eco-panel-swap 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section,
+  .motion-reveal,
+  .motion-reveal[data-variant] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .eco-leaves-layer {
+    display: none;
+  }
+  .eco-leaf,
+  .eco-pointer-ring,
+  .eco-gentle-float,
+  .eco-panel-swap {
+    animation: none;
+  }
+  .nav-press-feedback:active {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Leaflet map refinements to align with editorial civic palette */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e8ebe4;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 4px;
+  border: 1px solid #d5dcd2;
+  box-shadow: 0 8px 24px -4px rgba(23, 61, 50, 0.14);
+}
+
+.leaflet-popup-tip {
+  box-shadow: none;
+  border: 1px solid #d5dcd2;
+}
