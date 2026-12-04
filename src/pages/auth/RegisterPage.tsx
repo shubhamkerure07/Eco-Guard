@@ -4,6 +4,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark } from '@/components/common/BrandMark';
 import { useAuth } from '@/contexts/AuthContext';
 
+const FIELD_CLS =
+  'w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--brand-green)]';
+
 export function RegisterPage() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
@@ -58,46 +61,46 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F5EF] flex flex-col justify-center py-12 px-4 sm:px-6">
+    <div className="min-h-screen bg-[var(--background)] flex flex-col justify-center py-12 px-4 sm:px-6">
       <div className="max-w-md w-full mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <Link to="/">
             <BrandMark />
           </Link>
-          <Link to="/" className="text-xs font-medium text-[#526057] hover:text-[#173D32]">
+          <Link to="/" className="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
             &larr; Back to Site
           </Link>
         </div>
 
-        <div className="bg-white border border-[#D5DCD2] rounded-sm p-6 sm:p-8 space-y-5">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 sm:p-8 space-y-5 shadow-xl">
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#173D32]">
+            <h1 className="font-serif text-2xl font-bold text-[var(--foreground)]">
               Create ECOGUARD Account
             </h1>
-            <p className="text-xs sm:text-sm text-[#526057] mt-1">
+            <p className="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
               Register as a Citizen or NSS Community Volunteer. Administrator roles are provisioned separately via database policy.
             </p>
           </div>
 
           {error && (
-            <div className="p-3 text-xs bg-[#A64B3C]/10 border border-[#A64B3C]/30 text-[#8C3325] rounded-sm flex items-start gap-2">
+            <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {confirmationSent ? (
-            <div className="p-5 bg-[#32745A]/10 border border-[#32745A] rounded-sm space-y-3">
-              <div className="flex items-center gap-2 font-display font-bold text-[#173D32]">
-                <CheckCircle2 className="w-5 h-5 text-[#32745A]" />
+            <div className="p-5 bg-[var(--brand-green-soft)] border border-[var(--brand-green)] rounded-xl space-y-3">
+              <div className="flex items-center gap-2 font-serif font-bold text-[var(--foreground)]">
+                <CheckCircle2 className="w-5 h-5 text-[var(--brand-green)]" />
                 Check Your Email
               </div>
-              <p className="text-xs text-[#3D4A42] leading-relaxed">
-                A verification link has been sent to <strong>{email}</strong>. Confirm your email address to activate your account.
+              <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                A verification link has been sent to <strong className="text-[var(--foreground)]">{email}</strong>. Confirm your email address to activate your account.
               </p>
               <Link
                 to="/login"
-                className="inline-block px-4 py-2 text-xs font-semibold bg-[#173D32] text-white rounded-sm"
+                className="inline-block px-4 py-2 text-xs font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px]"
               >
                 Go to Sign In
               </Link>
@@ -105,7 +108,7 @@ export function RegisterPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                   Full Name *
                 </label>
                 <input
@@ -113,12 +116,12 @@ export function RegisterPage() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                  className={FIELD_CLS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                   Email Address *
                 </label>
                 <input
@@ -126,22 +129,22 @@ export function RegisterPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                  className={FIELD_CLS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                   Participation Role
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setRole('citizen')}
-                    className={`py-2 text-xs font-semibold border rounded-sm ${
+                    className={`py-2 text-xs font-semibold border rounded-[10px] transition-colors ${
                       role === 'citizen'
-                        ? 'bg-[#173D32] text-white border-[#173D32]'
-                        : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                        ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                        : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
                     }`}
                   >
                     Citizen Reporter
@@ -149,10 +152,10 @@ export function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setRole('volunteer')}
-                    className={`py-2 text-xs font-semibold border rounded-sm ${
+                    className={`py-2 text-xs font-semibold border rounded-[10px] transition-colors ${
                       role === 'volunteer'
-                        ? 'bg-[#173D32] text-white border-[#173D32]'
-                        : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                        ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                        : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
                     }`}
                   >
                     NSS Volunteer
@@ -162,7 +165,7 @@ export function RegisterPage() {
 
               {role === 'volunteer' && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                  <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                     NSS Unit / Group Name (Optional)
                   </label>
                   <input
@@ -170,14 +173,14 @@ export function RegisterPage() {
                     value={nssUnit}
                     onChange={(e) => setNssUnit(e.target.value)}
                     placeholder="e.g., NSS Unit 04"
-                    className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
+                    className={FIELD_CLS}
                   />
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                  <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                     Password * (min 8 chars)
                   </label>
                   <input
@@ -186,11 +189,11 @@ export function RegisterPage() {
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
+                    className={FIELD_CLS}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                  <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                     Confirm Password *
                   </label>
                   <input
@@ -199,7 +202,7 @@ export function RegisterPage() {
                     minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
+                    className={FIELD_CLS}
                   />
                 </div>
               </div>
@@ -207,16 +210,16 @@ export function RegisterPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A] disabled:opacity-60"
+                className="w-full py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 disabled:opacity-60"
               >
                 {busy ? 'Creating Account...' : 'Register Account'}
               </button>
             </form>
           )}
 
-          <div className="pt-4 border-t border-[#ECEFE9] text-xs text-center text-[#526057]">
+          <div className="pt-4 border-t border-[var(--border)] text-xs text-center text-[var(--muted-foreground)]">
             Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-[#173D32] hover:underline">
+            <Link to="/login" className="font-semibold text-[var(--brand-green)] hover:underline">
               Sign In
             </Link>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, CheckCircle2, Handshake, MapPin } from 'lucide-react';
+import { CheckCircle2, Handshake, MapPin, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { useToast } from '@/contexts/ToastContext';
@@ -26,6 +26,9 @@ const inquirySchema = z.object({
 });
 
 type InquiryFormValues = z.infer<typeof inquirySchema>;
+
+const FIELD_CLS =
+  'w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--brand-green)]';
 
 export function PartnersPage() {
   const { showToast } = useToast();
@@ -70,27 +73,27 @@ export function PartnersPage() {
   };
 
   return (
-    <div className="py-10 lg:py-14">
+    <div className="bg-[var(--background)] pt-28 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div>
           <Breadcrumbs items={[{ label: 'Partners & Collaboration' }]} />
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--brand-green)] mb-2">
             <Handshake className="w-4 h-4" />
             Collaborative Network
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#173D32]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[var(--foreground)]">
             Partners &amp; Collaboration Directory
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#4A554E] max-w-3xl leading-relaxed">
-            ECOGUARD connects colleges, NSS units, environmental groups, authorized dry-waste recyclers, and civic teams. Organizations are listed as official partners only after explicit administrator approval.
+          <p className="mt-3 text-sm sm:text-base text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+            ECOGUARD connects colleges, NSS units, environmental groups, authorized dry-waste recyclers, and civic teams. Organizations appear as official partners only after explicit administrator approval.
           </p>
         </div>
 
-        {/* Prospective Notice */}
-        <div className="p-4 bg-[#D49A42]/12 border border-[#D49A42]/40 rounded-sm flex items-start gap-2.5 text-xs sm:text-sm text-[#6B4A14]">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+        {/* Partnership Verification Note */}
+        <div className="p-4 bg-[var(--card)] border border-[var(--border)] rounded-xl flex items-start gap-2.5 text-xs sm:text-sm text-[var(--muted-foreground)]">
+          <ShieldCheck className="w-4 h-4 text-[var(--brand-green)] shrink-0 mt-0.5" />
           <span>
-            <strong>Partnership Verification Policy:</strong> Entries marked <em>Prospective / Sample</em> illustrate partner categories for NSS demonstration and do not claim confirmed institutional affiliation until approved in the Admin Partners console.
+            <strong className="text-[var(--foreground)]">Verification Standard:</strong> Directory cards distinguish between verified <em>Official Partners</em> and unconfirmed <em>Prospective Partners</em> awaiting formal coordinator approval.
           </span>
         </div>
 
@@ -100,10 +103,10 @@ export function PartnersPage() {
             <button
               type="button"
               onClick={() => setCategoryFilter('all')}
-              className={`px-3 py-1.5 text-xs font-semibold border rounded-sm ${
+              className={`px-3.5 py-1.5 text-xs font-semibold border rounded-[10px] transition-colors ${
                 categoryFilter === 'all'
-                  ? 'bg-[#173D32] text-white border-[#173D32]'
-                  : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                  ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                  : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
               }`}
             >
               All Categories
@@ -113,10 +116,10 @@ export function PartnersPage() {
                 key={key}
                 type="button"
                 onClick={() => setCategoryFilter(key as PartnerCategory)}
-                className={`px-3 py-1.5 text-xs font-semibold border rounded-sm ${
+                className={`px-3.5 py-1.5 text-xs font-semibold border rounded-[10px] transition-colors ${
                   categoryFilter === key
-                    ? 'bg-[#173D32] text-white border-[#173D32]'
-                    : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                    ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                    : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
                 }`}
               >
                 {label}
@@ -125,41 +128,41 @@ export function PartnersPage() {
           </div>
 
           {loading ? (
-            <div className="text-sm text-[#526057]">Loading partner directory...</div>
+            <div className="text-sm text-[var(--muted-foreground)]">Loading partner directory...</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filtered.map((partner) => (
                 <article
                   key={partner.id}
-                  className="bg-white border border-[#D5DCD2] rounded-sm p-6 flex flex-col justify-between space-y-4"
+                  className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#32745A]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--brand-green)]">
                         {PARTNER_CATEGORY_LABELS[partner.category]}
                       </span>
                       <span
-                        className={`px-2 py-0.5 text-[11px] font-semibold border rounded-sm ${
+                        className={`px-2 py-0.5 text-[11px] font-semibold border rounded-md ${
                           partner.status === 'approved'
-                            ? 'bg-[#32745A]/15 text-[#173D32] border-[#32745A]/30'
-                            : 'bg-[#D49A42]/12 text-[#845714] border-[#D49A42]/35'
+                            ? 'bg-[var(--brand-green-soft)] text-[var(--brand-green)] border-[var(--brand-green)]/30'
+                            : 'bg-amber-500/10 text-amber-400 border-amber-500/35'
                         }`}
                       >
                         {partner.status === 'approved'
                           ? 'Official Partner'
-                          : 'Prospective / Sample'}
+                          : 'Prospective Partner'}
                       </span>
                     </div>
-                    <h2 className="font-display text-lg font-bold text-[#173D32]">
+                    <h2 className="font-serif text-lg font-bold text-[var(--foreground)]">
                       {partner.name}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#4A554E] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
                       {partner.description}
                     </p>
                   </div>
-                  <div className="pt-3 border-t border-[#ECEFE9] text-xs text-[#526057] space-y-1">
+                  <div className="pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1">
                     <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#32745A]" />
+                      <MapPin className="w-3.5 h-3.5 text-[var(--brand-green)]" />
                       <span>{partner.location}</span>
                     </div>
                     {partner.contact_reference && (
@@ -173,33 +176,33 @@ export function PartnersPage() {
         </div>
 
         {/* Partnership Inquiry Form */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-6 border-t border-[#D5DCD2]">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-8 border-t border-[var(--border)]">
           <div className="lg:col-span-5 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A]">
+            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[var(--brand-green)]">
               Collaborate With ECOGUARD
             </p>
-            <h2 className="font-display text-2xl font-bold text-[#173D32]">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--foreground)]">
               Submit a Partnership Inquiry
             </h2>
-            <p className="text-sm text-[#4A554E] leading-relaxed">
+            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
               Academic NSS cells, community groups, recycling collectors, and civic bodies can propose joint cleanup drives, e-waste collection days, or water literacy sessions. Every submission undergoes coordinator review prior to public listing.
             </p>
           </div>
 
           <div className="lg:col-span-7">
             {submitted ? (
-              <div className="bg-white border border-[#32745A] rounded-sm p-8 space-y-3">
-                <div className="flex items-center gap-2 text-[#173D32] font-display text-xl font-bold">
-                  <CheckCircle2 className="w-6 h-6 text-[#32745A]" />
+              <div className="bg-[var(--card)] border border-[var(--brand-green)] rounded-xl p-8 space-y-3">
+                <div className="flex items-center gap-2 text-[var(--foreground)] font-serif text-xl font-bold">
+                  <CheckCircle2 className="w-6 h-6 text-[var(--brand-green)]" />
                   Partnership Inquiry Logged
                 </div>
-                <p className="text-sm text-[#4A554E]">
+                <p className="text-sm text-[var(--muted-foreground)]">
                   Your inquiry has been queued for administrator verification. Once approved, your organization will appear as an Official Partner in the directory.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="px-4 py-2 text-xs font-semibold bg-[#173D32] text-white rounded-sm"
+                  className="px-4 py-2 text-xs font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px]"
                 >
                   Submit Another Inquiry
                 </button>
@@ -207,63 +210,44 @@ export function PartnersPage() {
             ) : (
               <form
                 onSubmit={handleSubmit(onSubmit)}
-                className="bg-white border border-[#D5DCD2] rounded-sm p-6 sm:p-8 space-y-4"
+                className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 sm:p-8 space-y-4"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#202923] mb-1">
+                    <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                       Organization Name *
                     </label>
-                    <input
-                      type="text"
-                      {...register('organization_name')}
-                      className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
-                    />
+                    <input type="text" {...register('organization_name')} className={FIELD_CLS} />
                     {errors.organization_name && (
-                      <p className="text-xs text-[#8C3325] mt-1">
-                        {errors.organization_name.message}
-                      </p>
+                      <p className="text-xs text-red-400 mt-1">{errors.organization_name.message}</p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#202923] mb-1">
+                    <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                       Contact Person *
                     </label>
-                    <input
-                      type="text"
-                      {...register('contact_person')}
-                      className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
-                    />
+                    <input type="text" {...register('contact_person')} className={FIELD_CLS} />
                     {errors.contact_person && (
-                      <p className="text-xs text-[#8C3325] mt-1">
-                        {errors.contact_person.message}
-                      </p>
+                      <p className="text-xs text-red-400 mt-1">{errors.contact_person.message}</p>
                     )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#202923] mb-1">
+                    <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                       Official Email *
                     </label>
-                    <input
-                      type="email"
-                      {...register('email')}
-                      className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
-                    />
+                    <input type="email" {...register('email')} className={FIELD_CLS} />
                     {errors.email && (
-                      <p className="text-xs text-[#8C3325] mt-1">{errors.email.message}</p>
+                      <p className="text-xs text-red-400 mt-1">{errors.email.message}</p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#202923] mb-1">
+                    <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                       Organization Type *
                     </label>
-                    <select
-                      {...register('organization_type')}
-                      className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white"
-                    >
+                    <select {...register('organization_type')} className={FIELD_CLS}>
                       {Object.entries(PARTNER_CATEGORY_LABELS).map(([k, v]) => (
                         <option key={k} value={k}>
                           {v}
@@ -274,40 +258,36 @@ export function PartnersPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#202923] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                     Proposed Collaboration *
                   </label>
                   <input
                     type="text"
                     placeholder="e.g., Campus dry-waste & e-waste collection drive"
                     {...register('proposed_collaboration')}
-                    className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
+                    className={FIELD_CLS}
                   />
                   {errors.proposed_collaboration && (
-                    <p className="text-xs text-[#8C3325] mt-1">
+                    <p className="text-xs text-red-400 mt-1">
                       {errors.proposed_collaboration.message}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#202923] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                     Message &amp; Scope Details *
                   </label>
-                  <textarea
-                    rows={4}
-                    {...register('message')}
-                    className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
-                  />
+                  <textarea rows={4} {...register('message')} className={FIELD_CLS} />
                   {errors.message && (
-                    <p className="text-xs text-[#8C3325] mt-1">{errors.message.message}</p>
+                    <p className="text-xs text-red-400 mt-1">{errors.message.message}</p>
                   )}
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A] disabled:opacity-60"
+                  className="px-6 py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 disabled:opacity-60"
                 >
                   {isSubmitting ? 'Submitting...' : 'Submit Partnership Inquiry'}
                 </button>

@@ -42,7 +42,7 @@ export function ReportingGuidelinesPage() {
       lastUpdated="December 2026"
       activePath="/reporting-guidelines"
     >
-      <div className="p-4 bg-[#D49A42]/12 border border-[#D49A42]/40 rounded-sm flex items-start gap-2.5 text-xs sm:text-sm text-[#6B4A14]">
+      <div className="p-4 bg-amber-500/10 border border-amber-500/35 rounded-xl flex items-start gap-2.5 text-xs sm:text-sm text-amber-300">
         <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
         <p>
           Personal safety and factual accuracy come before documentation. Never enter unstable embankments, flowing canals, or hazardous waste zones to take a photo.
@@ -51,11 +51,11 @@ export function ReportingGuidelinesPage() {
 
       <div className="space-y-4">
         {GUIDELINES.map((item) => (
-          <div key={item.title} className="p-4 bg-[#FBFBF8] border border-[#D5DCD2] rounded-sm flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#32745A] shrink-0 mt-0.5" />
+          <div key={item.title} className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-[var(--brand-green)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-display text-base font-bold text-[#173D32]">{item.title}</h2>
-              <p className="text-sm text-[#4A554E] mt-1">{item.detail}</p>
+              <h2 className="font-serif text-base font-bold text-[var(--foreground)]">{item.title}</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">{item.detail}</p>
             </div>
           </div>
         ))}

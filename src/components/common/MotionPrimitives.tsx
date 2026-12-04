@@ -172,13 +172,13 @@ export function ScrollWordReveal({
   return (
     <section
       ref={containerRef}
-      className="relative w-full bg-[#173D32] text-[#F6F5EF] h-[190vh] sm:h-[220vh]"
+      className="relative w-full bg-[var(--hero-bg)] text-[var(--hero-fg)] h-[180vh] sm:h-[210vh]"
     >
       <div className="sticky top-0 h-screen flex flex-col items-center justify-center px-4 sm:px-6 text-center overflow-hidden">
-        <div className="text-xs sm:text-sm uppercase tracking-[0.25em] text-[#A9BFA7] font-medium mb-6">
+        <div className="text-xs sm:text-sm uppercase tracking-[0.25em] text-[var(--hero-muted)] font-medium mb-6">
           {eyebrow}
         </div>
-        <p className="max-w-4xl flex flex-wrap justify-center gap-x-[0.3em] gap-y-1.5 font-display text-2xl sm:text-3xl md:text-4xl font-semibold leading-[1.3]">
+        <p className="max-w-4xl flex flex-wrap justify-center gap-x-[0.3em] gap-y-1.5 font-serif text-2xl sm:text-3xl md:text-4xl font-semibold leading-[1.35]">
           {words.map((word, idx) => {
             const start = idx / words.length;
             const end = (idx + 1) / words.length;
@@ -295,20 +295,20 @@ export function MissionVisionRings({
               </div>
 
               {/* Gap ring */}
-              <div className="absolute inset-[10%] rounded-full bg-[#F6F5EF]" />
+              <div className="absolute inset-[10%] rounded-full bg-[var(--background)]" />
 
               {/* Inner medallion */}
-              <div className="absolute inset-[14%] rounded-full bg-[#173D32] text-[#F6F5EF] flex flex-col items-center justify-center text-center p-6 sm:p-8 shadow-md">
-                <div className="w-11 h-11 rounded-full bg-[#235243] border border-[#32745A] flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110">
-                  <Icon className="w-5 h-5 text-[#A9BFA7]" />
+              <div className="absolute inset-[14%] rounded-full bg-[var(--hero-bg)] border border-[var(--border)] text-[var(--hero-fg)] flex flex-col items-center justify-center text-center p-6 sm:p-8 shadow-md">
+                <div className="w-11 h-11 rounded-full bg-[var(--brand-green-soft)] border border-[var(--brand-green)]/30 flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110">
+                  <Icon className="w-5 h-5 text-[var(--brand-green-ink)]" />
                 </div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A9BFA7] mb-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--brand-green)] mb-1">
                   {item.label}
                 </span>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-white leading-snug mb-2">
+                <h2 className="font-serif text-lg sm:text-xl font-bold text-white leading-snug mb-2">
                   {item.title}
                 </h2>
-                <p className="text-xs sm:text-[13px] text-[#D5E0D5] leading-relaxed line-clamp-4">
+                <p className="text-xs sm:text-[13px] text-[var(--hero-muted)] leading-relaxed line-clamp-4">
                   {item.body}
                 </p>
               </div>
@@ -353,13 +353,13 @@ export function DepthCarousel({
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6 lg:px-8">
       <MotionReveal variant="fade-down">
         <div className="flex max-w-2xl flex-col gap-2 mx-auto items-center text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#32745A]">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--brand-green)]">
             Field Initiatives
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#173D32]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">
             {heading}
           </h2>
-          {subheading && <p className="text-sm text-[#4A554E]">{subheading}</p>}
+          {subheading && <p className="text-sm text-[var(--muted-foreground)]">{subheading}</p>}
         </div>
       </MotionReveal>
 
@@ -381,7 +381,7 @@ export function DepthCarousel({
                     type="button"
                     onClick={prev}
                     aria-label={`Previous slide: ${s.title}`}
-                    className="w-full text-left transition-all duration-500 scale-90 opacity-35 hover:opacity-60 overflow-hidden rounded-sm border border-[#D5DCD2]"
+                    className="w-full text-left transition-all duration-500 scale-90 opacity-35 hover:opacity-60 overflow-hidden rounded-xl border border-[var(--border)]"
                   >
                     <img
                       src={s.imageUrl}
@@ -398,14 +398,14 @@ export function DepthCarousel({
               {(() => {
                 const current = slides[activeIndex];
                 return (
-                  <div className="group relative bg-white border border-[#D5DCD2] rounded-sm overflow-hidden transition-all duration-500 scale-100 opacity-100 shadow-md">
-                    <div className="relative h-64 sm:h-80 md:h-96 overflow-hidden bg-[#173D32]">
+                  <div className="group relative bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden transition-all duration-500 scale-100 opacity-100 shadow-lg">
+                    <div className="relative h-64 sm:h-80 md:h-96 overflow-hidden bg-[var(--hero-bg)]">
                       <img
                         src={current.imageUrl}
                         alt={current.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#173D32]/90 via-[#173D32]/25 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
                       {/* EcoSaver-style pulsing concentric pointer cue on hover */}
                       <div
@@ -413,12 +413,12 @@ export function DepthCarousel({
                         className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                       >
                         <div className="relative flex items-center justify-center">
-                          <div className="eco-pointer-ring absolute h-20 w-20 rounded-full border-2 border-[#F6F5EF]" />
-                          <div className="eco-pointer-ring eco-pointer-ring-delay-1 absolute h-20 w-20 rounded-full border-2 border-[#A9BFA7]" />
-                          <div className="eco-pointer-ring eco-pointer-ring-delay-2 absolute h-20 w-20 rounded-full border-2 border-[#4B9EB4]" />
+                          <div className="eco-pointer-ring absolute h-20 w-20 rounded-full border-2 border-white/80" />
+                          <div className="eco-pointer-ring eco-pointer-ring-delay-1 absolute h-20 w-20 rounded-full border-2 border-[#60bc71]" />
+                          <div className="eco-pointer-ring eco-pointer-ring-delay-2 absolute h-20 w-20 rounded-full border-2 border-[#72adfb]" />
                           <Link
                             to={current.to}
-                            className="pointer-events-auto relative z-10 rounded-full bg-white p-3.5 text-[#173D32] shadow-lg hover:bg-[#F6F5EF] nav-press-feedback"
+                            className="pointer-events-auto relative z-10 rounded-full bg-[var(--hero-primary)] p-3.5 text-[var(--hero-primary-foreground)] shadow-lg hover:opacity-90 nav-press-feedback"
                             aria-label={`Open ${current.title}`}
                           >
                             <MousePointerClick className="w-6 h-6" />
@@ -427,13 +427,13 @@ export function DepthCarousel({
                       </div>
 
                       <div className="absolute bottom-0 inset-x-0 p-5 sm:p-7 text-white">
-                        <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#A9BFA7] mb-1">
+                        <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#a9e2b0] mb-1">
                           {current.tag}
                         </span>
-                        <h3 className="font-display text-lg sm:text-2xl font-bold text-white">
+                        <h3 className="font-serif text-lg sm:text-2xl font-bold text-white">
                           {current.title}
                         </h3>
-                        <p className="text-xs sm:text-sm text-[#D5E0D5] mt-1 line-clamp-2 max-w-2xl">
+                        <p className="text-xs sm:text-sm text-white/80 mt-1 line-clamp-2 max-w-2xl">
                           {current.caption}
                         </p>
                       </div>
@@ -453,7 +453,7 @@ export function DepthCarousel({
                     type="button"
                     onClick={next}
                     aria-label={`Next slide: ${s.title}`}
-                    className="w-full text-left transition-all duration-500 scale-90 opacity-35 hover:opacity-60 overflow-hidden rounded-sm border border-[#D5DCD2]"
+                    className="w-full text-left transition-all duration-500 scale-90 opacity-35 hover:opacity-60 overflow-hidden rounded-xl border border-[var(--border)]"
                   >
                     <img
                       src={s.imageUrl}
@@ -472,7 +472,7 @@ export function DepthCarousel({
               type="button"
               onClick={prev}
               aria-label="Previous slide"
-              className="p-2 border border-[#C6D0C3] bg-white rounded-sm text-[#173D32] hover:border-[#173D32] nav-press-feedback"
+              className="p-2 border border-[var(--border)] bg-[var(--card)] rounded-[10px] text-[var(--foreground)] hover:border-[var(--brand-green)] nav-press-feedback"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -484,7 +484,7 @@ export function DepthCarousel({
                   onClick={() => setActiveIndex(idx)}
                   aria-label={`Select slide ${idx + 1}: ${s.title}`}
                   className={`h-2 rounded-full transition-all duration-300 ${
-                    idx === activeIndex ? 'w-7 bg-[#173D32]' : 'w-2 bg-[#A9BFA7]'
+                    idx === activeIndex ? 'w-7 bg-[var(--brand-green)]' : 'w-2 bg-[var(--border)]'
                   }`}
                 />
               ))}
@@ -493,7 +493,7 @@ export function DepthCarousel({
               type="button"
               onClick={next}
               aria-label="Next slide"
-              className="p-2 border border-[#C6D0C3] bg-white rounded-sm text-[#173D32] hover:border-[#173D32] nav-press-feedback"
+              className="p-2 border border-[var(--border)] bg-[var(--card)] rounded-[10px] text-[var(--foreground)] hover:border-[var(--brand-green)] nav-press-feedback"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -534,7 +534,7 @@ const CORE_VALUES = [
     title: 'Ledger Transparency',
     tagline: 'Auditable status histories and honest metrics',
     description:
-      'Every report transition—verified, in progress, resolved, or rejected with reason—lives in an immutable timeline alongside clearly labeled demonstration data.',
+      'Every report transition—verified, in progress, resolved, or rejected with reason—lives in an immutable timeline backed by structured field verification.',
     icon: Eye,
   },
   {
@@ -565,16 +565,16 @@ export function CoreValuesArc() {
   const active = CORE_VALUES[selectedIdx];
 
   return (
-    <section className="bg-[#173D32] text-[#F6F5EF] py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <section className="bg-[var(--hero-bg)] text-[var(--hero-fg)] py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div className="max-w-5xl mx-auto">
         <MotionReveal variant="fade-down" className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#A9BFA7] mb-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#a9e2b0] mb-2">
             Civic Principles
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white">
             Core Values Guiding ECOGUARD
           </h2>
-          <p className="text-sm text-[#C9D6CA] mt-2">
+          <p className="text-sm text-[var(--hero-muted)] mt-2">
             Select any value node along the arc to inspect how it governs our reporting, mapping, and field drives.
           </p>
         </MotionReveal>
@@ -590,7 +590,8 @@ export function CoreValuesArc() {
             <path
               d="M 106 275 A 280 245 0 0 1 654 275"
               fill="none"
-              stroke="#32745A"
+              stroke="#60bc71"
+              strokeOpacity="0.45"
               strokeWidth="1.5"
               strokeDasharray="6 6"
             />
@@ -614,11 +615,11 @@ export function CoreValuesArc() {
                     aria-pressed={isSelected}
                     className={`relative flex flex-col items-center justify-center rounded-full shadow-md nav-press-feedback cursor-pointer transition-all duration-300 ${
                       isSelected
-                        ? 'w-24 h-24 bg-white text-[#173D32] ring-4 ring-[#4B9EB4] scale-110'
-                        : 'w-20 h-20 bg-[#235243] text-[#F6F5EF] border border-[#32745A] hover:bg-[#32745A] hover:scale-105'
+                        ? 'w-24 h-24 bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] ring-4 ring-[#60bc71]/60 scale-110'
+                        : 'w-20 h-20 bg-[#101b14] text-[#ebf0ea] border border-[#26342b] hover:border-[#60bc71] hover:scale-105'
                     }`}
                   >
-                    <Icon className={`w-6 h-6 ${isSelected ? 'text-[#32745A]' : 'text-[#A9BFA7]'}`} />
+                    <Icon className={`w-6 h-6 ${isSelected ? 'text-[var(--hero-primary-foreground)]' : 'text-[#60bc71]'}`} />
                     <span className="text-[10px] font-semibold mt-1 px-1 text-center leading-tight">
                       {val.title.split(' ')[0]}
                     </span>
@@ -638,10 +639,10 @@ export function CoreValuesArc() {
                 key={val.id}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
-                className={`px-3 py-2 text-xs font-semibold rounded-sm border nav-press-feedback ${
+                className={`px-3 py-2 text-xs font-semibold rounded-[10px] border nav-press-feedback ${
                   isSelected
-                    ? 'bg-white text-[#173D32] border-white'
-                    : 'bg-[#235243] text-[#D5E0D5] border-[#32745A]'
+                    ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                    : 'bg-[#101b14] text-[#a3aea3] border-[#26342b]'
                 }`}
               >
                 {val.title}
@@ -654,18 +655,18 @@ export function CoreValuesArc() {
         <MotionReveal variant="card-pop" delayMs={180}>
           <div
             key={active.id}
-            className="eco-panel-swap bg-white text-[#202923] border border-[#D5DCD2] rounded-sm mx-auto max-w-xl p-7 sm:p-9 text-center shadow-lg"
+            className="eco-panel-swap bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl mx-auto max-w-xl p-7 sm:p-9 text-center shadow-lg"
           >
-            <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#EEF2EC] text-[#32745A] mb-3">
+            <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[var(--brand-green-soft)] text-[var(--brand-green)] mb-3">
               <active.icon className="w-5 h-5" />
             </div>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#173D32]">
+            <h3 className="font-serif text-xl sm:text-2xl font-bold text-[var(--foreground)]">
               {active.title}
             </h3>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#32745A] mt-1 mb-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)] mt-1 mb-3">
               {active.tagline}
             </div>
-            <p className="text-sm sm:text-base text-[#4A554E] leading-relaxed">
+            <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
               {active.description}
             </p>
           </div>

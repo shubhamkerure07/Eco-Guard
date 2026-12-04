@@ -36,33 +36,33 @@ export function FaqPage() {
   }, [faqs, category, search]);
 
   return (
-    <div className="py-10 lg:py-14">
+    <div className="bg-[var(--background)] pt-28 pb-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
           <Breadcrumbs items={[{ label: 'FAQ Centre' }]} />
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--brand-green)] mb-2">
             <HelpCircle className="w-4 h-4" />
             Help &amp; Guidance
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#173D32]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[var(--foreground)]">
             Frequently Asked Questions
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#4A554E] max-w-2xl leading-relaxed">
-            Answers on reporting water and waste issues, source segregation, user privacy, demonstration data, and volunteer participation.
+          <p className="mt-3 text-sm sm:text-base text-[var(--muted-foreground)] max-w-2xl leading-relaxed">
+            Answers on reporting water and waste issues, source segregation, user privacy, verification workflows, and volunteer participation.
           </p>
         </div>
 
         {/* Search & Category Tabs */}
-        <div className="bg-white border border-[#D5DCD2] rounded-sm p-4 space-y-4">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
           <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-[#526057] absolute left-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search questions (e.g., privacy, lab test, track, volunteer)..."
               aria-label="Search FAQs"
-              className="w-full h-10 pl-9 pr-3 text-sm border border-[#C6D0C3] rounded-sm"
+              className="w-full h-10 pl-9 pr-3 text-sm border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] rounded-[10px] focus:outline-none focus:border-[var(--brand-green)]"
             />
           </div>
 
@@ -70,10 +70,10 @@ export function FaqPage() {
             <button
               type="button"
               onClick={() => setCategory('all')}
-              className={`px-3 py-1.5 text-xs font-semibold border rounded-sm ${
+              className={`px-3 py-1.5 text-xs font-semibold border rounded-[10px] transition-colors ${
                 category === 'all'
-                  ? 'bg-[#173D32] text-white border-[#173D32]'
-                  : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                  ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                  : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
               }`}
             >
               All Topics
@@ -83,10 +83,10 @@ export function FaqPage() {
                 key={k}
                 type="button"
                 onClick={() => setCategory(k as FaqCategory)}
-                className={`px-3 py-1.5 text-xs font-semibold border rounded-sm ${
+                className={`px-3 py-1.5 text-xs font-semibold border rounded-[10px] transition-colors ${
                   category === k
-                    ? 'bg-[#173D32] text-white border-[#173D32]'
-                    : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                    ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                    : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
                 }`}
               >
                 {label}
@@ -97,15 +97,15 @@ export function FaqPage() {
 
         {/* Accordion List */}
         {loading ? (
-          <div className="bg-white border border-[#D5DCD2] rounded-sm p-6 text-sm text-[#526057]">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-sm text-[var(--muted-foreground)]">
             Loading questions...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="bg-white border border-[#D5DCD2] rounded-sm p-6 text-sm text-[#526057]">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-sm text-[var(--muted-foreground)]">
             No matching questions found. Try clearing your search filter or send us an inquiry directly.
           </div>
         ) : (
-          <div className="bg-white border border-[#D5DCD2] rounded-sm divide-y divide-[#ECEFE9]">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl divide-y divide-[var(--border)] overflow-hidden">
             {filtered.map((item) => {
               const isOpen = openId === item.id;
               return (
@@ -114,30 +114,30 @@ export function FaqPage() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="w-full text-left px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#FBFBF8]"
+                    className="w-full text-left px-6 py-4 flex items-center justify-between gap-4 hover:bg-[var(--background)]/60 transition-colors"
                   >
                     <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#32745A] block mb-0.5">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--brand-green)] block mb-0.5">
                         {FAQ_CATEGORY_LABELS[item.category]}
                       </span>
-                      <span className="font-display text-base font-bold text-[#173D32]">
+                      <span className="font-serif text-base font-bold text-[var(--foreground)]">
                         {item.question}
                       </span>
                     </div>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#526057] shrink-0 transition-transform ${
+                      className={`w-4 h-4 text-[var(--muted-foreground)] shrink-0 transition-transform ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="px-6 pb-5 pt-1 text-sm text-[#4A554E] leading-relaxed space-y-3 bg-[#FBFBF8]">
+                    <div className="px-6 pb-5 pt-2 text-sm text-[var(--muted-foreground)] leading-relaxed space-y-3 bg-[var(--background)]/50">
                       <p>{item.answer}</p>
                       {item.related_path && (
                         <Link
                           to={item.related_path}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173D32] hover:text-[#32745A]"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-green)] hover:underline"
                         >
                           {item.related_label || 'Open Related Resource'}
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -152,26 +152,26 @@ export function FaqPage() {
         )}
 
         {/* Contact Support Band */}
-        <div className="bg-[#ECEFE8] border border-[#D5DCD2] rounded-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[var(--brand-green-soft)] border border-[var(--brand-green)]/30 rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="font-display text-lg font-bold text-[#173D32] flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-[#32745A]" />
+            <h2 className="font-serif text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-[var(--brand-green)]" />
               Still need clarification?
             </h2>
-            <p className="text-xs sm:text-sm text-[#4A554E]">
+            <p className="text-xs sm:text-sm text-[var(--muted-foreground)]">
               Contact the project coordination desk or review our citizen reporting guidelines.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/reporting-guidelines"
-              className="px-4 py-2 text-xs font-semibold border border-[#173D32] text-[#173D32] bg-white rounded-sm"
+              className="px-4 py-2 text-xs font-semibold border border-[var(--border)] text-[var(--foreground)] bg-[var(--card)] rounded-[10px] hover:border-[var(--brand-green)]"
             >
               Reporting Guidelines
             </Link>
             <Link
               to="/contact"
-              className="px-4 py-2 text-xs font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+              className="px-4 py-2 text-xs font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
             >
               Contact Support
             </Link>

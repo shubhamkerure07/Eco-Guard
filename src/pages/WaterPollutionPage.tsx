@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, ArrowRight, Droplets, MapPin, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { MotionReveal, ScrollExpandBar } from '@/components/common/MotionPrimitives';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { useAuth } from '@/contexts/AuthContext';
 import { WaterReportForm } from '@/features/water/WaterReportForm';
 import { dataService } from '@/services/dataService';
 import type { EnvironmentalReport } from '@/types';
@@ -40,7 +40,6 @@ const PREVENTION_PRACTICES = [
 ];
 
 export function WaterPollutionPage() {
-  const { isDemoMode } = useAuth();
   const [waterReports, setWaterReports] = useState<EnvironmentalReport[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -59,22 +58,23 @@ export function WaterPollutionPage() {
   return (
     <div>
       {/* Page Header */}
-      <section className="bg-[#173D32] text-[#F6F5EF] border-b border-[#265647] overflow-hidden">
+      <section className="bg-[var(--hero-bg)] text-[var(--hero-fg)] border-b border-[var(--border)] overflow-hidden pt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <MotionReveal variant="slide-left" className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[#4B9EB4] mb-3">
+            <Breadcrumbs inverted items={[{ label: 'Water Pollution' }]} />
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--hero-primary)] mb-3">
               <Droplets className="w-4 h-4" />
               Watershed Stewardship &amp; Reporting
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight mb-4">
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
               Protecting local rivers, lakes, and urban storm drains
             </h1>
-            <p className="text-base text-[#D5E0D5] leading-relaxed max-w-2xl mb-6">
+            <p className="text-base text-[var(--hero-muted)] leading-relaxed max-w-2xl mb-6">
               Healthy freshwater ecosystems depend on rapid community observation and upstream prevention. Learn how water contamination enters local catchments and log visual observations for field verification.
             </p>
             <a
               href="#water-report-form"
-              className="nav-press-feedback inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#4B9EB4] text-[#0E2830] rounded-sm hover:bg-[#5FB0C6]"
+              className="nav-press-feedback inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 transition-opacity"
             >
               Log a Water Observation
               <ArrowRight className="w-4 h-4" />
@@ -86,16 +86,16 @@ export function WaterPollutionPage() {
               alt="Documented plastic waste and runoff foam along an urban canal"
               width={800}
               height={600}
-              className="w-full h-64 lg:h-72 object-cover rounded-sm border border-[#2A5B4B]"
+              className="w-full h-64 lg:h-72 object-cover rounded-xl border border-white/15 shadow-xl"
             />
           </MotionReveal>
         </div>
       </section>
 
       {/* Scientific Verification Disclaimer */}
-      <div className="bg-[#4B9EB4]/12 border-b border-[#4B9EB4]/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-[#173D32]">
-          <AlertCircle className="w-4 h-4 text-[#1E5666] shrink-0 mt-0.5" />
+      <div className="bg-[#72adfb]/10 border-b border-[#72adfb]/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-[var(--foreground)]">
+          <AlertCircle className="w-4 h-4 text-[var(--hero-primary)] shrink-0 mt-0.5" />
           <p>
             <strong>Scientific Accuracy Notice:</strong> Citizen entries represent visual field observations requiring verification. ECOGUARD never classifies unverified submissions as laboratory-confirmed chemical or biological contamination.
           </p>
@@ -103,16 +103,16 @@ export function WaterPollutionPage() {
       </div>
 
       {/* Sources & Effects Editorial Band */}
-      <section className="py-14 border-b border-[#D5DCD2]">
+      <section className="py-16 bg-[var(--background)] border-b border-[var(--border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollExpandBar className="mb-10" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-7 space-y-6">
               <MotionReveal variant="fade-down">
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#32745A] mb-1">
+                <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[var(--brand-green)] mb-1">
                   Contamination Pathways
                 </p>
-                <h2 className="font-display text-2xl font-bold text-[#173D32]">
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--foreground)]">
                   Common sources &amp; types of water pollution
                 </h2>
               </MotionReveal>
@@ -120,11 +120,11 @@ export function WaterPollutionPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {POLLUTION_SOURCES.map((src, idx) => (
                   <MotionReveal key={src.title} variant="fade-up" delayMs={idx * 80}>
-                    <div className="bg-white border border-[#D5DCD2] rounded-sm p-5 h-full">
-                      <h3 className="font-display text-base font-bold text-[#173D32] mb-2">
+                    <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 h-full">
+                      <h3 className="font-serif text-base font-bold text-[var(--foreground)] mb-2">
                         {src.title}
                       </h3>
-                      <p className="text-sm text-[#4A554E] leading-relaxed">{src.detail}</p>
+                      <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{src.detail}</p>
                     </div>
                   </MotionReveal>
                 ))}
@@ -132,47 +132,47 @@ export function WaterPollutionPage() {
             </div>
 
             <MotionReveal variant="slide-right" delayMs={120} className="lg:col-span-5 space-y-6">
-            <div className="bg-white border border-[#D5DCD2] rounded-sm p-6">
-              <h3 className="font-display text-lg font-bold text-[#173D32] mb-3">
-                Ecosystem &amp; Community Effects
-              </h3>
-              <ul className="space-y-2.5 text-sm text-[#4A554E]">
-                <li className="flex gap-2">
-                  <span className="font-bold text-[#4B9EB4]">01.</span>
-                  <span>Oxygen depletion from sewage and organic runoff triggers algal blooms and fish mortality.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold text-[#4B9EB4]">02.</span>
-                  <span>Blocked culverts and plastic-clogged drains amplify localized monsoon flooding.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold text-[#4B9EB4]">03.</span>
-                  <span>Contaminated surface water threatens peri-urban agriculture and shallow groundwater recharge.</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-[#ECEFE8] border border-[#D5DCD2] rounded-sm p-6">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#173D32] mb-3">
-                <ShieldCheck className="w-4 h-4 text-[#32745A]" />
-                Household Prevention Methods
-              </div>
-              <ul className="space-y-2 text-sm text-[#3D4A42]">
-                {PREVENTION_PRACTICES.map((tip) => (
-                  <li key={tip} className="flex items-start gap-2">
-                    <span className="text-[#32745A] font-bold">&bull;</span>
-                    <span>{tip}</span>
+              <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6">
+                <h3 className="font-serif text-lg font-bold text-[var(--foreground)] mb-3">
+                  Ecosystem &amp; Community Effects
+                </h3>
+                <ul className="space-y-3 text-sm text-[var(--muted-foreground)]">
+                  <li className="flex gap-2.5">
+                    <span className="font-bold text-[var(--hero-primary)] tabular-nums">01.</span>
+                    <span>Oxygen depletion from sewage and organic runoff triggers algal blooms and fish mortality.</span>
                   </li>
-                ))}
-              </ul>
-            </div>
-          </MotionReveal>
-        </div>
+                  <li className="flex gap-2.5">
+                    <span className="font-bold text-[var(--hero-primary)] tabular-nums">02.</span>
+                    <span>Blocked culverts and plastic-clogged drains amplify localized monsoon flooding.</span>
+                  </li>
+                  <li className="flex gap-2.5">
+                    <span className="font-bold text-[var(--hero-primary)] tabular-nums">03.</span>
+                    <span>Contaminated surface water threatens peri-urban agriculture and shallow groundwater recharge.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-[var(--brand-green-soft)] border border-[var(--brand-green)]/30 rounded-xl p-6">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)] mb-3">
+                  <ShieldCheck className="w-4 h-4" />
+                  Household Prevention Methods
+                </div>
+                <ul className="space-y-2 text-sm text-[var(--brand-green-ink)]">
+                  {PREVENTION_PRACTICES.map((tip) => (
+                    <li key={tip} className="flex items-start gap-2">
+                      <span className="text-[var(--brand-green)] font-bold">&bull;</span>
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </MotionReveal>
+          </div>
         </div>
       </section>
 
       {/* Reported Water Locations + Reporting Form */}
-      <section id="water-report-form" className="py-14">
+      <section id="water-report-form" className="py-16 bg-[var(--background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7">
             <WaterReportForm onSubmitted={() => loadReports()} />
@@ -181,29 +181,27 @@ export function WaterPollutionPage() {
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#173D32]">
+                <h2 className="font-serif text-xl font-bold text-[var(--foreground)]">
                   Reported Water Locations
                 </h2>
-                <p className="text-xs text-[#526057]">
-                  {isDemoMode
-                    ? 'Demonstration observations (not live official records)'
-                    : 'Publicly approved citizen observations'}
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Publicly approved citizen field observations
                 </p>
               </div>
               <Link
                 to="/community-map?type=water_pollution"
-                className="text-xs font-semibold text-[#173D32] underline underline-offset-2"
+                className="text-xs font-semibold text-[var(--hero-primary)] underline underline-offset-4"
               >
                 View on Map
               </Link>
             </div>
 
             {loading ? (
-              <div className="bg-white border border-[#D5DCD2] rounded-sm p-6 text-sm text-[#526057]">
+              <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-sm text-[var(--muted-foreground)]">
                 Loading reported locations...
               </div>
             ) : waterReports.length === 0 ? (
-              <div className="bg-white border border-[#D5DCD2] rounded-sm p-6 text-sm text-[#526057]">
+              <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-sm text-[var(--muted-foreground)]">
                 No public water observations recorded yet.
               </div>
             ) : (
@@ -211,35 +209,35 @@ export function WaterPollutionPage() {
                 {waterReports.map((rep) => (
                   <article
                     key={rep.id}
-                    className="bg-white border border-[#D5DCD2] rounded-sm p-4 space-y-2"
+                    className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#526057]">
+                      <span className="font-mono text-xs font-semibold text-[var(--muted-foreground)]">
                         {rep.reference_code}
                       </span>
                       <StatusBadge status={rep.status} />
                     </div>
-                    <h3 className="font-display text-sm font-bold text-[#173D32]">
+                    <h3 className="font-serif text-sm font-bold text-[var(--foreground)]">
                       {rep.location_name}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#526057]">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
                       <span>{rep.water_body_type ?? 'Water Body'}</span>
                       <span>&middot;</span>
                       <span>{rep.category}</span>
                       <span>&middot;</span>
                       <span className="tabular-nums">{formatDate(rep.observed_date)}</span>
                     </div>
-                    <p className="text-xs text-[#4A554E] line-clamp-2">{rep.description}</p>
+                    <p className="text-xs text-[var(--muted-foreground)] line-clamp-2">{rep.description}</p>
                     <div className="pt-1 flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1 text-[#526057]">
-                        <MapPin className="w-3 h-3 text-[#4B9EB4]" />
+                      <span className="inline-flex items-center gap-1 text-[var(--muted-foreground)]">
+                        <MapPin className="w-3 h-3 text-[var(--hero-primary)]" />
                         {rep.latitude && rep.longitude
                           ? `${rep.latitude.toFixed(4)}, ${rep.longitude.toFixed(4)}`
                           : 'Coordinates pending'}
                       </span>
                       <Link
-                        to={`/report-issue?track=${encodeURIComponent(rep.reference_code)}`}
-                        className="font-semibold text-[#173D32] hover:text-[#32745A]"
+                        to={`/track-report?code=${encodeURIComponent(rep.reference_code)}`}
+                        className="font-semibold text-[var(--brand-green)] hover:underline"
                       >
                         Inspect Timeline &rarr;
                       </Link>

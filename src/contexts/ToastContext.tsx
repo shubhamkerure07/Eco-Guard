@@ -44,10 +44,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => {
           const style =
             t.variant === 'success'
-              ? 'bg-[#173D32] text-white border-[#32745A]'
+              ? 'bg-[var(--brand-green-soft)] text-[var(--foreground)] border-[var(--brand-green)]'
               : t.variant === 'error'
-                ? 'bg-[#8C3325] text-white border-[#A64B3C]'
-                : 'bg-white text-[#202923] border-[#D5DCD2]';
+                ? 'bg-red-950/90 text-red-100 border-red-500/50'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]';
           const Icon =
             t.variant === 'success'
               ? CheckCircle2

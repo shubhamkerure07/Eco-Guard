@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Calendar, Newspaper, Search, User } from 'lucide-react';
+import { ArrowRight, Calendar, Newspaper, Search, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { CardSkeletonGrid } from '@/components/common/Skeleton';
-import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/dataService';
 import type { NewsArticle, NewsCategory } from '@/types';
 import { formatDate, NEWS_CATEGORY_LABELS } from '@/utils/formatters';
 
 export function NewsPage() {
-  const { isDemoMode } = useAuth();
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<NewsCategory | 'all'>('all');
@@ -41,35 +39,26 @@ export function NewsPage() {
   }, [articles, category, search]);
 
   return (
-    <div className="py-10 lg:py-14">
+    <div className="bg-[var(--background)] pt-28 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div>
           <Breadcrumbs items={[{ label: 'News & Stories' }]} />
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--brand-green)] mb-2">
             <Newspaper className="w-4 h-4" />
             Civic Journal &amp; Field Dispatches
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#173D32]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[var(--foreground)]">
             Environmental News &amp; Community Stories
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#4A554E] max-w-3xl leading-relaxed">
-            Cleanup summaries, project updates, water protection tips, and practical waste guides authored by the ECOGUARD coordinator and literacy teams.
+          <p className="mt-3 text-sm sm:text-base text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+            Cleanup summaries, project updates, water protection tips, and practical waste guides authored by ECOGUARD coordinators and field volunteers.
           </p>
         </div>
 
-        {isDemoMode && (
-          <div className="p-3.5 bg-[#D49A42]/12 border border-[#D49A42]/40 rounded-sm flex items-start gap-2.5 text-xs text-[#6B4A14]">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>
-              <strong>Demonstration Editorial Feed:</strong> Stories marked <em>(Demo)</em> demonstrate the news &amp; project-dispatch CMS workflow and are authored solely by the ECOGUARD demo desk—never attributed to external publishers.
-            </span>
-          </div>
-        )}
-
         {/* Featured Story */}
         {!loading && featured && (
-          <section className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-6 h-64 lg:h-auto bg-[#ECEFE8]">
+          <section className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-6 h-64 lg:h-auto bg-[var(--muted)]">
               <img
                 src={featured.image_url}
                 alt={featured.title}
@@ -79,23 +68,23 @@ export function NewsPage() {
             <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between space-y-5">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="px-2 py-0.5 bg-[#173D32] text-white font-semibold rounded-sm">
+                  <span className="px-2.5 py-0.5 bg-[var(--brand-green-soft)] text-[var(--brand-green)] font-semibold rounded-md">
                     Featured Story
                   </span>
-                  <span className="font-semibold uppercase tracking-wider text-[#32745A]">
+                  <span className="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
                     {NEWS_CATEGORY_LABELS[featured.category]}
                   </span>
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32] leading-tight">
-                  <Link to={`/news/${featured.slug}`} className="hover:text-[#32745A]">
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--foreground)] leading-tight">
+                  <Link to={`/news/${featured.slug}`} className="hover:text-[var(--brand-green)]">
                     {featured.title}
                   </Link>
                 </h2>
-                <p className="text-sm sm:text-base text-[#4A554E] leading-relaxed">
+                <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
                   {featured.summary}
                 </p>
               </div>
-              <div className="pt-4 border-t border-[#ECEFE9] flex flex-wrap items-center justify-between gap-4 text-xs text-[#526057]">
+              <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
                 <div className="flex items-center gap-4">
                   <span className="inline-flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5" />
@@ -108,7 +97,7 @@ export function NewsPage() {
                 </div>
                 <Link
                   to={`/news/${featured.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-green)] hover:underline"
                 >
                   Read Story
                   <ArrowRight className="w-4 h-4" />
@@ -119,15 +108,15 @@ export function NewsPage() {
         )}
 
         {/* Filter & Search Bar */}
-        <div className="bg-white border border-[#D5DCD2] rounded-sm p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setCategory('all')}
-              className={`px-3 py-1.5 text-xs font-semibold border rounded-sm ${
+              className={`px-3 py-1.5 text-xs font-semibold border rounded-[10px] transition-colors ${
                 category === 'all'
-                  ? 'bg-[#173D32] text-white border-[#173D32]'
-                  : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                  ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                  : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
               }`}
             >
               All Stories
@@ -137,10 +126,10 @@ export function NewsPage() {
                 key={k}
                 type="button"
                 onClick={() => setCategory(k as NewsCategory)}
-                className={`px-3 py-1.5 text-xs font-semibold border rounded-sm ${
+                className={`px-3 py-1.5 text-xs font-semibold border rounded-[10px] transition-colors ${
                   category === k
-                    ? 'bg-[#173D32] text-white border-[#173D32]'
-                    : 'bg-white text-[#3D4A42] border-[#D5DCD2]'
+                    ? 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] border-[var(--hero-primary)]'
+                    : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
                 }`}
               >
                 {label}
@@ -149,14 +138,14 @@ export function NewsPage() {
           </div>
 
           <div className="relative w-full lg:w-64 flex items-center shrink-0">
-            <Search className="w-4 h-4 text-[#526057] absolute left-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search articles..."
               aria-label="Search news and stories"
-              className="w-full h-9 pl-9 pr-3 text-xs border border-[#C6D0C3] rounded-sm"
+              className="w-full h-9 pl-9 pr-3 text-xs border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] rounded-[10px] focus:outline-none focus:border-[var(--brand-green)]"
             />
           </div>
         </div>
@@ -165,7 +154,7 @@ export function NewsPage() {
         {loading ? (
           <CardSkeletonGrid count={3} />
         ) : filtered.length === 0 ? (
-          <div className="bg-white border border-[#D5DCD2] rounded-sm p-8 text-sm text-[#526057]">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-sm text-[var(--muted-foreground)]">
             No articles match your filter or search query.
           </div>
         ) : (
@@ -173,9 +162,9 @@ export function NewsPage() {
             {filtered.map((item) => (
               <article
                 key={item.id}
-                className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden flex flex-col"
+                className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col"
               >
-                <div className="h-44 overflow-hidden bg-[#ECEFE8]">
+                <div className="h-44 overflow-hidden bg-[var(--muted)]">
                   <img
                     src={item.image_url}
                     alt={item.title}
@@ -186,27 +175,27 @@ export function NewsPage() {
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-semibold uppercase tracking-wider text-[#32745A]">
+                      <span className="font-semibold uppercase tracking-wider text-[var(--brand-green)]">
                         {NEWS_CATEGORY_LABELS[item.category]}
                       </span>
-                      <span className="text-[#526057] tabular-nums">
+                      <span className="text-[var(--muted-foreground)] tabular-nums">
                         {formatDate(item.published_at)}
                       </span>
                     </div>
-                    <h3 className="font-display text-lg font-bold text-[#173D32] leading-snug">
-                      <Link to={`/news/${item.slug}`} className="hover:text-[#32745A]">
+                    <h3 className="font-serif text-lg font-bold text-[var(--foreground)] leading-snug">
+                      <Link to={`/news/${item.slug}`} className="hover:text-[var(--brand-green)]">
                         {item.title}
                       </Link>
                     </h3>
-                    <p className="text-xs text-[#4A554E] leading-relaxed line-clamp-3">
+                    <p className="text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-3">
                       {item.summary}
                     </p>
                   </div>
-                  <div className="pt-3 border-t border-[#ECEFE9] flex items-center justify-between text-xs">
-                    <span className="text-[#526057] truncate max-w-[170px]">{item.author}</span>
+                  <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
+                    <span className="text-[var(--muted-foreground)] truncate max-w-[170px]">{item.author}</span>
                     <Link
                       to={`/news/${item.slug}`}
-                      className="font-semibold text-[#173D32] hover:text-[#32745A] shrink-0"
+                      className="font-semibold text-[var(--brand-green)] hover:underline shrink-0"
                     >
                       Read &rarr;
                     </Link>

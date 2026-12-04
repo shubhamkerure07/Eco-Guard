@@ -53,46 +53,46 @@ export function AdminPartnersPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--foreground)]">
           Partners &amp; Collaboration Approvals
         </h1>
-        <p className="text-xs sm:text-sm text-[#526057] mt-1">
+        <p className="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
           Approve incoming partnership inquiries before listing organizations as Official Partners on /partners.
         </p>
       </div>
 
       {/* Pending Inquiries */}
-      <div className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#D5DCD2] bg-[#FBFBF8] text-xs font-semibold uppercase tracking-wider text-[#526057]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--background)]/60 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
           Incoming Partnership Inquiries ({inquiries.length})
         </div>
         {loading ? (
-          <div className="p-6 text-xs text-[#526057]">Loading inquiries...</div>
+          <div className="p-6 text-xs text-[var(--muted-foreground)]">Loading inquiries...</div>
         ) : inquiries.length === 0 ? (
-          <div className="p-6 text-xs text-[#526057]">
+          <div className="p-6 text-xs text-[var(--muted-foreground)]">
             No partnership inquiries submitted yet. Inquiries from /partners appear here for approval.
           </div>
         ) : (
-          <div className="divide-y divide-[#ECEFE9]">
+          <div className="divide-y divide-[var(--border)]">
             {inquiries.map((inq) => (
               <div key={inq.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-sm text-[#173D32]">{inq.organization_name}</strong>
-                    <span className="px-2 py-0.5 bg-[#EEF2EC] text-[#173D32] rounded-sm font-medium">
+                    <strong className="text-sm text-[var(--foreground)]">{inq.organization_name}</strong>
+                    <span className="px-2 py-0.5 bg-[var(--brand-green-soft)] text-[var(--brand-green)] rounded-md font-medium">
                       {PARTNER_CATEGORY_LABELS[inq.organization_type]}
                     </span>
-                    <span className="uppercase font-semibold text-[#526057]">
+                    <span className="uppercase font-semibold text-[var(--muted-foreground)]">
                       [{inq.status}]
                     </span>
                   </div>
-                  <div className="text-[#526057]">
+                  <div className="text-[var(--muted-foreground)]">
                     Contact: {inq.contact_person} ({inq.email}) &middot; {formatDate(inq.created_at)}
                   </div>
-                  <div className="text-[#202923]">
+                  <div className="text-[var(--foreground)]">
                     <strong>Collaboration:</strong> {inq.proposed_collaboration}
                   </div>
-                  <p className="text-[#4A554E]">{inq.message}</p>
+                  <p className="text-[var(--muted-foreground)]">{inq.message}</p>
                 </div>
 
                 {inq.status === 'pending' && (
@@ -100,7 +100,7 @@ export function AdminPartnersPage() {
                     <button
                       type="button"
                       onClick={() => handleInquiryDecision(inq.id, 'approved')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 font-semibold bg-[#32745A] text-white rounded-sm hover:bg-[#173D32]"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 font-semibold bg-[var(--brand-green)] text-[#09120c] rounded-md hover:opacity-90"
                     >
                       <Check className="w-3.5 h-3.5" />
                       Approve Official Partner
@@ -108,7 +108,7 @@ export function AdminPartnersPage() {
                     <button
                       type="button"
                       onClick={() => handleInquiryDecision(inq.id, 'declined')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 font-semibold border border-[#A64B3C] text-[#8C3325] rounded-sm hover:bg-[#A64B3C]/10"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 font-semibold border border-red-500/40 text-red-400 rounded-md hover:bg-red-500/10"
                     >
                       <X className="w-3.5 h-3.5" />
                       Decline
@@ -122,13 +122,13 @@ export function AdminPartnersPage() {
       </div>
 
       {/* Directory Entries */}
-      <div className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#D5DCD2] bg-[#FBFBF8] text-xs font-semibold uppercase tracking-wider text-[#526057]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--background)]/60 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
           Partner Directory Entries ({partners.length})
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#D5DCD2] text-[#526057] uppercase bg-white">
+            <thead className="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase bg-[var(--background)]/40">
               <tr>
                 <th className="px-4 py-3">Organization</th>
                 <th className="px-4 py-3">Category</th>
@@ -136,18 +136,18 @@ export function AdminPartnersPage() {
                 <th className="px-4 py-3 text-right">Moderation</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEFE9]">
+            <tbody className="divide-y divide-[var(--border)]">
               {partners.map((p) => (
-                <tr key={p.id} className="hover:bg-[#F6F5EF]">
+                <tr key={p.id} className="hover:bg-[var(--muted)]/40">
                   <td className="px-4 py-3">
-                    <div className="font-semibold text-[#173D32]">{p.name}</div>
-                    <div className="text-[11px] text-[#526057]">{p.location}</div>
+                    <div className="font-semibold text-[var(--foreground)]">{p.name}</div>
+                    <div className="text-[11px] text-[var(--muted-foreground)]">{p.location}</div>
                   </td>
-                  <td className="px-4 py-3 text-[#3D4A42]">
+                  <td className="px-4 py-3 text-[var(--muted-foreground)]">
                     {PARTNER_CATEGORY_LABELS[p.category]}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="px-2 py-0.5 text-[11px] font-semibold uppercase border border-[#D5DCD2] rounded-sm">
+                    <span className="px-2 py-0.5 text-[11px] font-semibold uppercase border border-[var(--border)] rounded-md text-[var(--foreground)]">
                       {p.status}
                     </span>
                   </td>
@@ -156,7 +156,7 @@ export function AdminPartnersPage() {
                       <button
                         type="button"
                         onClick={() => handlePartnerStatus(p.id, 'approved')}
-                        className="px-2.5 py-1 border border-[#32745A] text-[#173D32] rounded-sm"
+                        className="px-2.5 py-1 border border-[var(--brand-green)] text-[var(--brand-green)] rounded-md hover:bg-[var(--brand-green-soft)]"
                       >
                         Approve
                       </button>
@@ -165,7 +165,7 @@ export function AdminPartnersPage() {
                       <button
                         type="button"
                         onClick={() => handlePartnerStatus(p.id, 'prospective')}
-                        className="px-2.5 py-1 border border-[#D5DCD2] rounded-sm"
+                        className="px-2.5 py-1 border border-[var(--border)] rounded-md text-[var(--muted-foreground)]"
                       >
                         Mark Prospective
                       </button>
@@ -174,7 +174,7 @@ export function AdminPartnersPage() {
                       <button
                         type="button"
                         onClick={() => handlePartnerStatus(p.id, 'declined')}
-                        className="px-2.5 py-1 border border-[#A64B3C]/40 text-[#8C3325] rounded-sm"
+                        className="px-2.5 py-1 border border-red-500/40 text-red-400 rounded-md hover:bg-red-500/10"
                       >
                         Hide
                       </button>

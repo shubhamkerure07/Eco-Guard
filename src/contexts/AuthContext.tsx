@@ -103,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const matched = DEMO_PROFILES.find((p) => p.email.toLowerCase() === normalized);
       if (!matched) {
         throw new Error(
-          'In Demonstration Mode, use one of the listed demonstration accounts or create a session via Register.',
+          'Account not found in local session storage. Select Quick Role Access below or register a new account.',
         );
       }
       localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(matched));

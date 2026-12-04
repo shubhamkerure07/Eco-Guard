@@ -1,30 +1,78 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-@theme {
-  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+:root {
+  --background: #f8fbf8;
+  --foreground: #132018;
+  --card: #ffffff;
+  --card-foreground: #132018;
+  --hero-bg: #183822;
+  --hero-fg: #f1f7f0;
+  --hero-muted: #b9cab8;
+  --hero-primary: #9ac8fd;
+  --hero-primary-foreground: #0a1936;
+  --primary: #1952af;
+  --primary-foreground: #ffffff;
+  --brand-green: #236436;
+  --brand-green-soft: #d5f1d7;
+  --brand-green-ink: #174825;
+  --secondary: #e7f0e7;
+  --secondary-foreground: #172a1d;
+  --muted: #ebf2eb;
+  --muted-foreground: #505f55;
+  --border: #d8e1d8;
+  --input: #cad6ca;
+  --water-accent: #1d758c;
+  --warning-accent: #b87a1e;
+  --radius: 0.75rem;
+}
 
-  --color-forest-deep: #173D32;
-  --color-forest-primary: #32745A;
-  --color-sage: #A9BFA7;
-  --color-warm-bg: #F6F5EF;
-  --color-ink: #202923;
-  --color-water: #4B9EB4;
-  --color-warning: #D49A42;
+.dark {
+  --background: #09120c;
+  --foreground: #ebf0ea;
+  --card: #101b14;
+  --card-foreground: #ebf0ea;
+  --hero-bg: #020a04;
+  --hero-fg: #eef4ed;
+  --hero-muted: #aebcae;
+  --hero-primary: #72adfb;
+  --hero-primary-foreground: #030a1c;
+  --primary: #6ca7f5;
+  --primary-foreground: #030a1c;
+  --brand-green: #60bc71;
+  --brand-green-soft: #1a3520;
+  --brand-green-ink: #a9e2b0;
+  --secondary: #1b2b1f;
+  --secondary-foreground: #dde8dd;
+  --muted: #19251d;
+  --muted-foreground: #a3aea3;
+  --border: #26342b;
+  --input: #2e3c32;
+  --water-accent: #4b9eb4;
+  --warning-accent: #d49a42;
+}
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    color: #202923;
-    background-color: #F6F5EF;
+    color: var(--foreground);
+    background-color: var(--background);
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
+  }
+
+  h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
   }
 }
 
@@ -32,7 +80,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* EcoSaver-inspired navigation & interactive press micro-feedback */
 .nav-press-feedback {
   transition:
     transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -49,10 +96,10 @@
 /* Base editorial reveal animation */
 .reveal-section {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(18px);
   transition:
-    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-section.is-visible {
@@ -60,11 +107,11 @@
   transform: translateY(0);
 }
 
-/* Multi-directional Framer-style scroll reveal variants */
+/* Multi-directional scroll reveal variants */
 .motion-reveal {
   will-change: transform, opacity;
   transition-property: opacity, transform;
-  transition-duration: 680ms;
+  transition-duration: 640ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -75,17 +122,17 @@
 
 .motion-reveal[data-variant="fade-down"] {
   opacity: 0;
-  transform: translateY(-30px);
+  transform: translateY(-28px);
 }
 
 .motion-reveal[data-variant="slide-left"] {
   opacity: 0;
-  transform: translateX(-50px);
+  transform: translateX(-44px);
 }
 
 .motion-reveal[data-variant="slide-right"] {
   opacity: 0;
-  transform: translateX(50px);
+  transform: translateX(44px);
 }
 
 .motion-reveal[data-variant="zoom-in"] {
@@ -95,20 +142,40 @@
 
 .motion-reveal[data-variant="card-pop"] {
   opacity: 0;
-  transform: translateY(50px) scale(0.9);
+  transform: translateY(40px) scale(0.92);
   transition-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 .motion-reveal[data-variant="spin-pop"] {
   opacity: 0;
   transform: scale(0) rotate(-180deg);
-  transition-duration: 720ms;
+  transition-duration: 700ms;
   transition-timing-function: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 .motion-reveal[data-visible="true"] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+}
+
+/* Infinite Partner Marquee */
+@keyframes eco-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.eco-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: eco-marquee-scroll 34s linear infinite;
+}
+
+.eco-marquee-track:hover {
+  animation-play-state: paused;
 }
 
 /* Carousel concentric pointer cue ring */
@@ -135,7 +202,6 @@
   animation-delay: 0.9s;
 }
 
-/* Gentle floating motion for hero emblem */
 @keyframes eco-gentle-float {
   0%, 100% {
     transform: translateY(0px);
@@ -149,7 +215,7 @@
   animation: eco-gentle-float 5.5s ease-in-out infinite;
 }
 
-/* Sticky Reveal Footer + Falling Leaves Layer (adapted from EcoSaver footer module) */
+/* Sticky Curtain-Reveal Footer matching EcoSaver's dark-to-forest gradient */
 .eco-footer-sticky-shell,
 .eco-footer-sticky-track,
 .eco-footer-sticky-panel {
@@ -159,18 +225,18 @@
 @media (min-width: 1024px) and (min-height: 760px) {
   .eco-footer-sticky-shell {
     clip-path: polygon(0% 0, 100% 0%, 100% 100%, 0 100%);
-    height: 510px;
+    height: 600px;
   }
 
   .eco-footer-sticky-track {
-    height: calc(100vh + 510px);
+    height: calc(100vh + 600px);
     top: -100vh;
   }
 
   .eco-footer-sticky-panel {
-    height: 510px;
+    height: 600px;
     position: sticky;
-    top: calc(100vh - 510px);
+    top: calc(100vh - 600px);
   }
 }
 
@@ -211,7 +277,6 @@
   }
 }
 
-/* Card enter micro-animation for tab/value swaps */
 @keyframes eco-panel-swap {
   0% {
     opacity: 0;
@@ -241,7 +306,8 @@
   .eco-leaf,
   .eco-pointer-ring,
   .eco-gentle-float,
-  .eco-panel-swap {
+  .eco-panel-swap,
+  .eco-marquee-track {
     animation: none;
   }
   .nav-press-feedback:active {
@@ -252,19 +318,19 @@
   }
 }
 
-/* Leaflet map refinements to align with editorial civic palette */
+/* Leaflet map surface aligned with theme */
 .leaflet-container {
   font-family: var(--font-sans);
-  background: #e8ebe4;
+  background: #101b14;
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 4px;
-  border: 1px solid #d5dcd2;
-  box-shadow: 0 8px 24px -4px rgba(23, 61, 50, 0.14);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
 }
 
 .leaflet-popup-tip {
   box-shadow: none;
-  border: 1px solid #d5dcd2;
+  border: 1px solid var(--border);
 }

@@ -23,21 +23,21 @@ export function MyReportsPage() {
   }, [user]);
 
   return (
-    <div className="py-10 lg:py-14">
+    <div className="bg-[var(--background)] pt-28 pb-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <Breadcrumbs items={[{ label: 'Profile', to: '/profile' }, { label: 'My Reports' }]} />
-            <h1 className="font-display text-3xl font-bold text-[#173D32]">
+            <h1 className="font-serif text-3xl font-bold text-[var(--foreground)]">
               My Submitted Reports
             </h1>
-            <p className="text-sm text-[#526057] mt-1">
+            <p className="text-sm text-[var(--muted-foreground)] mt-1">
               Observations submitted under your account ({user?.email}).
             </p>
           </div>
           <Link
             to="/report-issue"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A] self-start"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 self-start"
           >
             + New Report
           </Link>
@@ -46,16 +46,16 @@ export function MyReportsPage() {
         {loading ? (
           <TableSkeleton rows={4} />
         ) : reports.length === 0 ? (
-          <div className="bg-white border border-[#D5DCD2] rounded-sm p-8 space-y-3">
-            <h2 className="font-display text-lg font-bold text-[#173D32]">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 space-y-3">
+            <h2 className="font-serif text-lg font-bold text-[var(--foreground)]">
               No Reports Submitted Yet
             </h2>
-            <p className="text-sm text-[#526057]">
+            <p className="text-sm text-[var(--muted-foreground)]">
               Any water pollution or waste dumping observations you submit while signed in appear here automatically.
             </p>
             <Link
               to="/report-issue"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] underline"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-green)] underline"
             >
               Submit an Observation <ArrowRight className="w-4 h-4" />
             </Link>
@@ -65,35 +65,35 @@ export function MyReportsPage() {
             {reports.map((rep) => (
               <article
                 key={rep.id}
-                className="bg-white border border-[#D5DCD2] rounded-sm p-5 sm:p-6 space-y-3"
+                className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#526057]">
+                  <span className="font-mono text-xs font-semibold text-[var(--muted-foreground)]">
                     {rep.reference_code}
                   </span>
                   <StatusBadge status={rep.status} />
                 </div>
-                <h2 className="font-display text-lg font-bold text-[#173D32]">
+                <h2 className="font-serif text-lg font-bold text-[var(--foreground)]">
                   {rep.location_name}
                 </h2>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#526057]">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
                   <span>{rep.issue_type === 'water_pollution' ? 'Water Pollution' : 'Waste Dumping'}</span>
                   <span>&middot;</span>
                   <span>{rep.category}</span>
                   <span>&middot;</span>
                   <span className="tabular-nums">Observed {formatDate(rep.observed_date)}</span>
                 </div>
-                <p className="text-sm text-[#4A554E] leading-relaxed">{rep.description}</p>
-                <div className="pt-2 border-t border-[#ECEFE9] flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 text-[#526057]">
-                    <MapPin className="w-3.5 h-3.5 text-[#32745A]" />
+                <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{rep.description}</p>
+                <div className="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1 text-[var(--muted-foreground)]">
+                    <MapPin className="w-3.5 h-3.5 text-[var(--brand-green)]" />
                     {rep.latitude && rep.longitude
                       ? `${rep.latitude.toFixed(4)}, ${rep.longitude.toFixed(4)}`
                       : 'Landmark only'}
                   </span>
                   <Link
                     to={`/track-report?code=${encodeURIComponent(rep.reference_code)}`}
-                    className="font-semibold text-[#173D32] hover:text-[#32745A]"
+                    className="font-semibold text-[var(--brand-green)] hover:underline"
                   >
                     View Status History &rarr;
                   </Link>

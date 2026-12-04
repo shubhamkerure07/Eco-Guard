@@ -23,23 +23,23 @@ export function LegalPageShell({
   children: ReactNode;
 }) {
   return (
-    <div className="py-10 lg:py-14">
+    <div className="bg-[var(--background)] pt-28 pb-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: 'Transparency & Policies' }, { label: title }]} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <aside className="lg:col-span-3 bg-white border border-[#D5DCD2] rounded-sm p-4 space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#526057] px-2 pb-1">
+          <aside className="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-2 pb-1">
               Transparency Policies
             </div>
             {LEGAL_LINKS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`block px-3 py-2 text-xs font-medium rounded-sm transition-colors ${
+                className={`block px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
                   activePath === item.to
-                    ? 'bg-[#173D32] text-white'
-                    : 'text-[#3D4A42] hover:bg-[#F6F5EF]'
+                    ? 'bg-[var(--brand-green-soft)] text-[var(--brand-green-ink)] font-semibold'
+                    : 'text-[var(--foreground)]/80 hover:bg-[var(--muted)]'
                 }`}
               >
                 {item.label}
@@ -47,21 +47,21 @@ export function LegalPageShell({
             ))}
           </aside>
 
-          <article className="lg:col-span-9 bg-white border border-[#D5DCD2] rounded-sm p-6 sm:p-10 space-y-6">
-            <header className="pb-5 border-b border-[#ECEFE9]">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#32745A] mb-1">
+          <article className="lg:col-span-9 bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 sm:p-10 space-y-6">
+            <header className="pb-5 border-b border-[var(--border)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-green)] mb-1">
                 ECOGUARD Civic Governance
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--foreground)]">
                 {title}
               </h1>
-              <p className="text-sm text-[#4A554E] mt-2">{subtitle}</p>
-              <div className="text-xs text-[#526057] mt-3 tabular-nums">
+              <p className="text-sm text-[var(--muted-foreground)] mt-2">{subtitle}</p>
+              <div className="text-xs text-[var(--muted-foreground)] mt-3 tabular-nums">
                 Effective Revision: {lastUpdated}
               </div>
             </header>
 
-            <div className="space-y-6 text-sm sm:text-base text-[#3D4A42] leading-relaxed">
+            <div className="space-y-6 text-sm sm:text-base text-[var(--foreground)]/90 leading-relaxed">
               {children}
             </div>
           </article>

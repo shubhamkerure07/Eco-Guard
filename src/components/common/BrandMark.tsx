@@ -7,57 +7,63 @@ export function BrandMark({ inverted = false, compact = false }: BrandMarkProps)
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
+        width="34"
+        height="34"
+        viewBox="0 0 36 36"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect
-          x="1"
-          y="1"
-          width="30"
-          height="30"
-          rx="4"
-          fill={inverted ? '#235243' : '#173D32'}
-          stroke={inverted ? '#A9BFA7' : '#32745A'}
-          strokeWidth="1.2"
+        {/* Outer civic wreath ring */}
+        <circle
+          cx="18"
+          cy="18"
+          r="16.2"
+          stroke={inverted ? '#60bc71' : '#32745A'}
+          strokeWidth="1.6"
+          strokeDasharray="6 3"
+        />
+        <circle
+          cx="18"
+          cy="18"
+          r="13.5"
+          fill={inverted ? '#0f2417' : '#173D32'}
         />
         {/* Leaf silhouette */}
         <path
-          d="M16 6.5C11.2 9.4 9 13.7 9 17.8C9 21.6 12.1 24.5 16 24.5C19.9 24.5 23 21.6 23 17.8C23 13.7 20.8 9.4 16 6.5Z"
-          fill="#32745A"
-          stroke="#F6F5EF"
-          strokeWidth="1.2"
+          d="M18 8.5C13.8 11.1 12 14.8 12 18.4C12 21.8 14.6 24.4 18 24.4C21.4 24.4 24 21.8 24 18.4C24 14.8 22.2 11.1 18 8.5Z"
+          fill="#60bc71"
+          fillOpacity="0.25"
+          stroke="#eef4ed"
+          strokeWidth="1.3"
         />
         {/* Water ripple & central vein */}
         <path
-          d="M16 10.5V24.2"
-          stroke="#F6F5EF"
-          strokeWidth="1.25"
+          d="M18 12V24"
+          stroke="#eef4ed"
+          strokeWidth="1.3"
           strokeLinecap="round"
         />
         <path
-          d="M11.8 18.8C13.4 17.6 14.8 17.6 16 18.8C17.2 20 18.6 20 20.2 18.8"
-          stroke="#4B9EB4"
+          d="M14.2 19.2C15.6 18.1 16.8 18.1 18 19.2C19.2 20.3 20.4 20.3 21.8 19.2"
+          stroke="#72adfb"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
       </svg>
       <span className="flex flex-col leading-none">
         <span
-          className={`font-display text-[15px] font-bold tracking-[0.06em] ${
-            inverted ? 'text-[#F6F5EF]' : 'text-[#173D32]'
+          className={`font-serif text-[17px] font-bold tracking-tight ${
+            inverted ? 'text-white' : 'text-[var(--foreground)]'
           }`}
         >
-          ECOGUARD
+          ecoguard
         </span>
         {!compact && (
           <span
-            className={`text-[10px] font-medium tracking-[0.08em] uppercase mt-0.5 ${
-              inverted ? 'text-[#A9BFA7]' : 'text-[#526057]'
+            className={`text-[9px] font-semibold tracking-[0.14em] uppercase mt-0.5 ${
+              inverted ? 'text-[#a9e2b0]' : 'text-[var(--muted-foreground)]'
             }`}
           >
             Civic Environment

@@ -15,8 +15,8 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center bg-[#F6F5EF]">
-        <div className="text-sm text-[#526057]">Verifying session permissions...</div>
+      <div className="min-h-[60vh] flex items-center justify-center bg-[var(--background)]">
+        <div className="text-sm text-[var(--muted-foreground)]">Verifying session permissions...</div>
       </div>
     );
   }
@@ -27,21 +27,21 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
-      <div className="min-h-screen bg-[#F6F5EF] flex items-center justify-center p-6">
-        <div className="max-w-lg w-full bg-white border border-[#D5DCD2] rounded-sm p-8 space-y-4">
-          <div className="flex items-center gap-3 text-[#8C3325]">
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center p-6">
+        <div className="max-w-lg w-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 space-y-4">
+          <div className="flex items-center gap-3 text-red-400">
             <ShieldAlert className="w-6 h-6" />
-            <h1 className="font-display text-xl font-bold text-[#202923]">
+            <h1 className="font-serif text-xl font-bold text-[var(--foreground)]">
               Coordinator Access Required
             </h1>
           </div>
-          <p className="text-sm text-[#4A554E] leading-relaxed">
-            Your current account (<strong>{user.email}</strong>, role: <strong>{user.role}</strong>) does not have administrator permissions to view this operations console.
+          <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            Your current account (<strong className="text-[var(--foreground)]">{user.email}</strong>, role: <strong className="text-[var(--foreground)]">{user.role}</strong>) does not have administrator permissions to view this operations console.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               to="/"
-              className="px-4 py-2 text-sm font-medium border border-[#D5DCD2] rounded-sm hover:border-[#173D32]"
+              className="px-4 py-2 text-sm font-medium border border-[var(--border)] rounded-[10px] hover:border-[var(--brand-green)] text-[var(--foreground)]"
             >
               Return to Public Site
             </Link>
@@ -49,9 +49,9 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
               <button
                 type="button"
                 onClick={() => signInAsDemoRole('admin')}
-                className="px-4 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                className="px-4 py-2 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
               >
-                Switch to Demo Administrator
+                Switch to Coordinator Admin
               </button>
             )}
           </div>

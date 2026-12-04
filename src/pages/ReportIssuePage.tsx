@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/dataService';
@@ -47,8 +48,11 @@ const STEPS = [
   { id: 5, title: 'Review & Submit' },
 ];
 
+const FIELD_CLS =
+  'w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--brand-green)]';
+
 export function ReportIssuePage() {
-  const { user, isDemoMode } = useAuth();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialType =
     searchParams.get('type') === 'waste_dumping' ? 'waste_dumping' : 'water_pollution';
@@ -262,16 +266,17 @@ export function ReportIssuePage() {
   };
 
   return (
-    <div className="py-12 lg:py-16">
+    <div className="bg-[var(--background)] pt-28 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
+          <Breadcrumbs items={[{ label: 'Report Issue' }]} />
+          <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[var(--brand-green)] mb-2">
             Citizen Environmental Intake
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#173D32]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[var(--foreground)]">
             Report an Environmental Issue &amp; Track Status
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#4A554E] leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
             Submit structured water pollution or waste dumping observations in five steps. Every entry receives a unique reference code for transparent tracking.
           </p>
         </div>
@@ -280,33 +285,33 @@ export function ReportIssuePage() {
           {/* LEFT: 5-STEP WIZARD */}
           <div className="lg:col-span-7">
             {submittedReport ? (
-              <div className="bg-white border border-[#32745A] rounded-sm p-6 sm:p-8 space-y-5">
+              <div className="bg-[var(--card)] border border-[var(--brand-green)] rounded-xl p-6 sm:p-8 space-y-5">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-7 h-7 text-[#32745A] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-7 h-7 text-[var(--brand-green)] shrink-0 mt-0.5" />
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-[#173D32]">
+                    <h2 className="font-serif text-2xl font-bold text-[var(--foreground)]">
                       Observation Submitted Successfully
                     </h2>
-                    <p className="text-sm text-[#4A554E] mt-1">
-                      Your report has been stored {isDemoMode ? 'in Demonstration Mode local ledger' : 'in the ECOGUARD database'} with status{' '}
-                      <strong>Pending Verification</strong>.
+                    <p className="text-sm text-[var(--muted-foreground)] mt-1">
+                      Your report has been recorded in the ECOGUARD verification ledger with status{' '}
+                      <strong className="text-[var(--foreground)]">Pending Verification</strong>.
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-[var(--background)] border border-[var(--border)] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs uppercase tracking-wider text-[#526057] font-semibold">
+                    <div className="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
                       Unique Report Reference
                     </div>
-                    <div className="font-mono text-2xl font-bold text-[#173D32] mt-1">
+                    <div className="font-mono text-2xl font-bold text-[var(--brand-green)] mt-1">
                       {submittedReport.reference_code}
                     </div>
                   </div>
                   <StatusBadge status={submittedReport.status} />
                 </div>
 
-                <div className="text-xs text-[#526057] leading-relaxed">
+                <div className="text-xs text-[var(--muted-foreground)] leading-relaxed">
                   Keep this reference code to check coordinator verification updates, assigned field action, or resolution notes on the tracking panel.
                 </div>
 
@@ -314,22 +319,22 @@ export function ReportIssuePage() {
                   <button
                     type="button"
                     onClick={resetWizard}
-                    className="px-4 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                    className="px-4 py-2 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
                   >
                     Submit Another Report
                   </button>
                   <Link
                     to="/community-map"
-                    className="px-4 py-2 text-sm font-medium border border-[#D5DCD2] rounded-sm hover:border-[#173D32]"
+                    className="px-4 py-2 text-sm font-medium border border-[var(--border)] rounded-[10px] hover:border-[var(--brand-green)] text-[var(--foreground)]"
                   >
                     View Community Map
                   </Link>
                 </div>
               </div>
             ) : (
-              <div className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
+              <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
                 {/* Step Progress Bar */}
-                <div className="border-b border-[#D5DCD2] bg-[#FBFBF8] px-5 py-4">
+                <div className="border-b border-[var(--border)] bg-[var(--background)]/60 px-5 py-4">
                   <div className="grid grid-cols-5 gap-2">
                     {STEPS.map((s) => {
                       const active = s.id === step;
@@ -337,17 +342,17 @@ export function ReportIssuePage() {
                       return (
                         <div key={s.id} className="space-y-1.5">
                           <div
-                            className={`h-1.5 rounded-sm ${
+                            className={`h-1.5 rounded-full ${
                               done
-                                ? 'bg-[#32745A]'
+                                ? 'bg-[var(--brand-green)]'
                                 : active
-                                  ? 'bg-[#173D32]'
-                                  : 'bg-[#D5DCD2]'
+                                  ? 'bg-[var(--hero-primary)]'
+                                  : 'bg-[var(--border)]'
                             }`}
                           />
                           <div
                             className={`text-[11px] font-medium truncate ${
-                              active ? 'text-[#173D32] font-bold' : 'text-[#526057]'
+                              active ? 'text-[var(--foreground)] font-bold' : 'text-[var(--muted-foreground)]'
                             }`}
                           >
                             {s.id}. {s.title}
@@ -360,14 +365,14 @@ export function ReportIssuePage() {
 
                 <div className="p-6 sm:p-8 space-y-6">
                   {stepError && (
-                    <div className="p-3 text-sm bg-[#A64B3C]/10 border border-[#A64B3C]/30 text-[#8C3325] rounded-sm flex items-center gap-2">
+                    <div className="p-3 text-sm bg-red-500/10 border border-red-500/30 text-red-400 rounded-[10px] flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       <span>{stepError}</span>
                     </div>
                   )}
 
                   {submitError && (
-                    <div className="p-3 text-sm bg-[#A64B3C]/10 border border-[#A64B3C]/30 text-[#8C3325] rounded-sm flex items-center gap-2">
+                    <div className="p-3 text-sm bg-red-500/10 border border-red-500/30 text-red-400 rounded-[10px] flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       <span>{submitError}</span>
                     </div>
@@ -377,10 +382,10 @@ export function ReportIssuePage() {
                   {step === 1 && (
                     <div className="space-y-4">
                       <div>
-                        <h2 className="font-display text-xl font-bold text-[#173D32]">
+                        <h2 className="font-serif text-xl font-bold text-[var(--foreground)]">
                           Step 1: Select Issue Type
                         </h2>
-                        <p className="text-sm text-[#526057] mt-1">
+                        <p className="text-sm text-[var(--muted-foreground)] mt-1">
                           Choose whether your observation concerns a freshwater body/drain or illegal solid waste dumping.
                         </p>
                       </div>
@@ -389,17 +394,17 @@ export function ReportIssuePage() {
                         <button
                           type="button"
                           onClick={() => handleIssueTypeChange('water_pollution')}
-                          className={`text-left p-5 border rounded-sm transition-colors ${
+                          className={`text-left p-5 border rounded-xl transition-colors ${
                             issueType === 'water_pollution'
-                              ? 'border-[#4B9EB4] bg-[#4B9EB4]/10'
-                              : 'border-[#D5DCD2] hover:border-[#173D32]'
+                              ? 'border-[var(--hero-primary)] bg-[#72adfb]/10'
+                              : 'border-[var(--border)] hover:border-[var(--brand-green)]'
                           }`}
                         >
-                          <Droplets className="w-6 h-6 text-[#4B9EB4] mb-3" />
-                          <div className="font-display text-lg font-bold text-[#173D32]">
+                          <Droplets className="w-6 h-6 text-[var(--hero-primary)] mb-3" />
+                          <div className="font-serif text-lg font-bold text-[var(--foreground)]">
                             Water Pollution
                           </div>
-                          <p className="text-xs text-[#4A554E] mt-1 leading-relaxed">
+                          <p className="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">
                             Floating plastics, sewage outfalls, oil sheen, foam, or suspected contamination in rivers, lakes, canals, or drains.
                           </p>
                         </button>
@@ -407,17 +412,17 @@ export function ReportIssuePage() {
                         <button
                           type="button"
                           onClick={() => handleIssueTypeChange('waste_dumping')}
-                          className={`text-left p-5 border rounded-sm transition-colors ${
+                          className={`text-left p-5 border rounded-xl transition-colors ${
                             issueType === 'waste_dumping'
-                              ? 'border-[#D49A42] bg-[#D49A42]/10'
-                              : 'border-[#D5DCD2] hover:border-[#173D32]'
+                              ? 'border-amber-400 bg-amber-500/10'
+                              : 'border-[var(--border)] hover:border-[var(--brand-green)]'
                           }`}
                         >
-                          <Trash2 className="w-6 h-6 text-[#D49A42] mb-3" />
-                          <div className="font-display text-lg font-bold text-[#173D32]">
+                          <Trash2 className="w-6 h-6 text-amber-400 mb-3" />
+                          <div className="font-serif text-lg font-bold text-[var(--foreground)]">
                             Waste Dumping
                           </div>
-                          <p className="text-xs text-[#4A554E] mt-1 leading-relaxed">
+                          <p className="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">
                             Unsegregated garbage piles, single-use plastic accumulation, e-waste, or hazardous dumping on public land.
                           </p>
                         </button>
@@ -429,16 +434,16 @@ export function ReportIssuePage() {
                   {step === 2 && (
                     <div className="space-y-4">
                       <div>
-                        <h2 className="font-display text-xl font-bold text-[#173D32]">
+                        <h2 className="font-serif text-xl font-bold text-[var(--foreground)]">
                           Step 2: Enter Location &amp; Coordinates
                         </h2>
-                        <p className="text-sm text-[#526057] mt-1">
+                        <p className="text-sm text-[var(--muted-foreground)] mt-1">
                           Provide the nearest street, area, or water body. Browser geolocation is optional and requested only on click.
                         </p>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                        <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                           Area, Road, or Water Body Name *
                         </label>
                         <input
@@ -446,12 +451,12 @@ export function ReportIssuePage() {
                           value={locationName}
                           onChange={(e) => setLocationName(e.target.value)}
                           placeholder="e.g., Pashan Lake North Trail"
-                          className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                          className={FIELD_CLS}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                        <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                           Nearby Landmark (Optional)
                         </label>
                         <input
@@ -459,13 +464,13 @@ export function ReportIssuePage() {
                           value={landmark}
                           onChange={(e) => setLandmark(e.target.value)}
                           placeholder="e.g., 100m east of footbridge gate"
-                          className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                          className={FIELD_CLS}
                         />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-1">
                         <div>
-                          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                             Latitude
                           </label>
                           <input
@@ -473,11 +478,11 @@ export function ReportIssuePage() {
                             value={latitude}
                             onChange={(e) => setLatitude(e.target.value)}
                             placeholder="18.5338"
-                            className="w-full px-3 py-2 text-sm font-mono border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                            className={`${FIELD_CLS} font-mono`}
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                             Longitude
                           </label>
                           <input
@@ -485,20 +490,20 @@ export function ReportIssuePage() {
                             value={longitude}
                             onChange={(e) => setLongitude(e.target.value)}
                             placeholder="73.7885"
-                            className="w-full px-3 py-2 text-sm font-mono border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                            className={`${FIELD_CLS} font-mono`}
                           />
                         </div>
                         <button
                           type="button"
                           onClick={handleRequestGeolocation}
                           disabled={geoBusy}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold border border-[#32745A] text-[#173D32] bg-[#F6F5EF] rounded-sm hover:bg-[#E7ECE5]"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold border border-[var(--brand-green)] text-[var(--brand-green)] bg-[var(--brand-green-soft)] rounded-[10px] hover:opacity-90"
                         >
                           <Compass className="w-4 h-4" />
                           {geoBusy ? 'Locating...' : 'Detect My Location'}
                         </button>
                       </div>
-                      {geoStatus && <p className="text-xs text-[#526057]">{geoStatus}</p>}
+                      {geoStatus && <p className="text-xs text-[var(--muted-foreground)]">{geoStatus}</p>}
                     </div>
                   )}
 
@@ -506,23 +511,23 @@ export function ReportIssuePage() {
                   {step === 3 && (
                     <div className="space-y-4">
                       <div>
-                        <h2 className="font-display text-xl font-bold text-[#173D32]">
+                        <h2 className="font-serif text-xl font-bold text-[var(--foreground)]">
                           Step 3: Describe the Observation
                         </h2>
-                        <p className="text-sm text-[#526057] mt-1">
+                        <p className="text-sm text-[var(--muted-foreground)] mt-1">
                           Select the matching category and describe what you observed factually.
                         </p>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                             Category *
                           </label>
                           <select
                             value={category}
                             onChange={(e) => setCategory(e.target.value)}
-                            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white focus:outline-none focus:border-[#173D32]"
+                            className={FIELD_CLS}
                           >
                             {(issueType === 'water_pollution'
                               ? WATER_CATEGORIES
@@ -537,13 +542,13 @@ export function ReportIssuePage() {
 
                         {issueType === 'water_pollution' ? (
                           <div>
-                            <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                               Water Body Type *
                             </label>
                             <select
                               value={waterBodyType}
                               onChange={(e) => setWaterBodyType(e.target.value as WaterBodyType)}
-                              className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white focus:outline-none focus:border-[#173D32]"
+                              className={FIELD_CLS}
                             >
                               {WATER_BODY_TYPES.map((wb) => (
                                 <option key={wb} value={wb}>
@@ -554,14 +559,14 @@ export function ReportIssuePage() {
                           </div>
                         ) : (
                           <div>
-                            <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                               Date Observed *
                             </label>
                             <input
                               type="date"
                               value={observedDate}
                               onChange={(e) => setObservedDate(e.target.value)}
-                              className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                              className={FIELD_CLS}
                             />
                           </div>
                         )}
@@ -569,20 +574,20 @@ export function ReportIssuePage() {
 
                       {issueType === 'water_pollution' && (
                         <div>
-                          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                             Date Observed *
                           </label>
                           <input
                             type="date"
                             value={observedDate}
                             onChange={(e) => setObservedDate(e.target.value)}
-                            className="w-full sm:w-1/2 px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                            className="w-full sm:w-1/2 px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--brand-green)]"
                           />
                         </div>
                       )}
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                        <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                           Detailed Description * (minimum 15 characters)
                         </label>
                         <textarea
@@ -590,7 +595,7 @@ export function ReportIssuePage() {
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
                           placeholder="Describe approximate extent, visible materials, accessibility for cleanup, or recurring patterns."
-                          className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                          className={FIELD_CLS}
                         />
                       </div>
                     </div>
@@ -600,24 +605,24 @@ export function ReportIssuePage() {
                   {step === 4 && (
                     <div className="space-y-4">
                       <div>
-                        <h2 className="font-display text-xl font-bold text-[#173D32]">
+                        <h2 className="font-serif text-xl font-bold text-[var(--foreground)]">
                           Step 4: Upload Supporting Photograph
                         </h2>
-                        <p className="text-sm text-[#526057] mt-1">
+                        <p className="text-sm text-[var(--muted-foreground)] mt-1">
                           Uploading a field photo speeds up coordinator verification. Accepted formats: JPEG, PNG, or WebP up to 5.0 MB.
                         </p>
                       </div>
 
-                      <div className="border-2 border-dashed border-[#C6D0C3] bg-[#FBFBF8] rounded-sm p-6 text-center space-y-3">
-                        <Upload className="w-7 h-7 text-[#32745A] mx-auto" />
-                        <div className="text-sm text-[#202923]">
+                      <div className="border-2 border-dashed border-[var(--border)] bg-[var(--background)]/60 rounded-xl p-6 text-center space-y-3">
+                        <Upload className="w-7 h-7 text-[var(--brand-green)] mx-auto" />
+                        <div className="text-sm text-[var(--foreground)]">
                           {evidenceFile ? (
                             <span className="font-semibold">{evidenceFile.name}</span>
                           ) : (
                             'Select a clear photograph of the observed site'
                           )}
                         </div>
-                        <label className="inline-block px-4 py-2 text-xs font-semibold bg-[#173D32] text-white rounded-sm cursor-pointer hover:bg-[#32745A]">
+                        <label className="inline-block px-4 py-2 text-xs font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] cursor-pointer hover:opacity-90">
                           {evidenceFile ? 'Replace Photo' : 'Browse Image File'}
                           <input
                             type="file"
@@ -626,13 +631,13 @@ export function ReportIssuePage() {
                             className="sr-only"
                           />
                         </label>
-                        <p className="text-[11px] text-[#526057]">
+                        <p className="text-[11px] text-[var(--muted-foreground)]">
                           Photos are validated client-side and via storage bucket policies.
                         </p>
                       </div>
 
                       {fileError && (
-                        <div className="p-3 text-xs bg-[#A64B3C]/10 border border-[#A64B3C]/30 text-[#8C3325] rounded-sm">
+                        <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-400 rounded-[10px]">
                           {fileError}
                         </div>
                       )}
@@ -642,7 +647,7 @@ export function ReportIssuePage() {
                           <img
                             src={previewUrl}
                             alt="Uploaded evidence preview"
-                            className="h-44 w-64 object-cover border border-[#D5DCD2] rounded-sm"
+                            className="h-44 w-64 object-cover border border-[var(--border)] rounded-xl"
                           />
                           <button
                             type="button"
@@ -651,7 +656,7 @@ export function ReportIssuePage() {
                               setPreviewUrl(null);
                             }}
                             aria-label="Remove uploaded image"
-                            className="absolute top-2 right-2 p-1 bg-white/90 border border-[#D5DCD2] rounded-sm text-[#8C3325]"
+                            className="absolute top-2 right-2 p-1 bg-[var(--card)] border border-[var(--border)] rounded-md text-red-400"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -664,49 +669,49 @@ export function ReportIssuePage() {
                   {step === 5 && (
                     <div className="space-y-5">
                       <div>
-                        <h2 className="font-display text-xl font-bold text-[#173D32]">
+                        <h2 className="font-serif text-xl font-bold text-[var(--foreground)]">
                           Step 5: Review &amp; Submit Observation
                         </h2>
-                        <p className="text-sm text-[#526057] mt-1">
+                        <p className="text-sm text-[var(--muted-foreground)] mt-1">
                           Verify details below. Optional contact information is visible only to authorized coordinators.
                         </p>
                       </div>
 
-                      <dl className="bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <dl className="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div>
-                          <dt className="text-[#526057] uppercase">Issue Type</dt>
-                          <dd className="font-semibold text-[#173D32] mt-0.5">
+                          <dt className="text-[var(--muted-foreground)] uppercase">Issue Type</dt>
+                          <dd className="font-semibold text-[var(--foreground)] mt-0.5">
                             {issueType === 'water_pollution' ? 'Water Pollution' : 'Waste Dumping'}
                             {issueType === 'water_pollution' ? ` (${waterBodyType})` : ''}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#526057] uppercase">Category</dt>
-                          <dd className="font-semibold text-[#173D32] mt-0.5">{category}</dd>
+                          <dt className="text-[var(--muted-foreground)] uppercase">Category</dt>
+                          <dd className="font-semibold text-[var(--foreground)] mt-0.5">{category}</dd>
                         </div>
                         <div>
-                          <dt className="text-[#526057] uppercase">Location</dt>
-                          <dd className="font-semibold text-[#173D32] mt-0.5">{locationName}</dd>
+                          <dt className="text-[var(--muted-foreground)] uppercase">Location</dt>
+                          <dd className="font-semibold text-[var(--foreground)] mt-0.5">{locationName}</dd>
                         </div>
                         <div>
-                          <dt className="text-[#526057] uppercase">Date Observed</dt>
-                          <dd className="font-semibold text-[#173D32] mt-0.5 tabular-nums">
+                          <dt className="text-[var(--muted-foreground)] uppercase">Date Observed</dt>
+                          <dd className="font-semibold text-[var(--foreground)] mt-0.5 tabular-nums">
                             {formatDate(observedDate)}
                           </dd>
                         </div>
                         <div className="sm:col-span-2">
-                          <dt className="text-[#526057] uppercase">Description</dt>
-                          <dd className="text-[#202923] mt-0.5 leading-relaxed">{description}</dd>
+                          <dt className="text-[var(--muted-foreground)] uppercase">Description</dt>
+                          <dd className="text-[var(--foreground)] mt-0.5 leading-relaxed">{description}</dd>
                         </div>
                         <div>
-                          <dt className="text-[#526057] uppercase">Coordinates</dt>
-                          <dd className="font-mono text-[#202923] mt-0.5">
+                          <dt className="text-[var(--muted-foreground)] uppercase">Coordinates</dt>
+                          <dd className="font-mono text-[var(--foreground)] mt-0.5">
                             {latitude && longitude ? `${latitude}, ${longitude}` : 'Not provided'}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#526057] uppercase">Photo Attached</dt>
-                          <dd className="text-[#202923] mt-0.5">
+                          <dt className="text-[var(--muted-foreground)] uppercase">Photo Attached</dt>
+                          <dd className="text-[var(--foreground)] mt-0.5">
                             {evidenceFile ? evidenceFile.name : 'None'}
                           </dd>
                         </div>
@@ -714,46 +719,46 @@ export function ReportIssuePage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-[#202923] mb-1">
+                          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                             Contact Name (Optional)
                           </label>
                           <input
                             type="text"
                             value={contactName}
                             onChange={(e) => setContactName(e.target.value)}
-                            className="w-full px-3 py-2 text-xs border border-[#C6D0C3] rounded-sm"
+                            className="w-full px-3 py-2 text-xs border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[#202923] mb-1">
+                          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                             Contact Email (Optional)
                           </label>
                           <input
                             type="email"
                             value={contactEmail}
                             onChange={(e) => setContactEmail(e.target.value)}
-                            className="w-full px-3 py-2 text-xs border border-[#C6D0C3] rounded-sm"
+                            className="w-full px-3 py-2 text-xs border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[#202923] mb-1">
+                          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                             Phone (Optional)
                           </label>
                           <input
                             type="tel"
                             value={contactPhone}
                             onChange={(e) => setContactPhone(e.target.value)}
-                            className="w-full px-3 py-2 text-xs border border-[#C6D0C3] rounded-sm"
+                            className="w-full px-3 py-2 text-xs border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)]"
                           />
                         </div>
                       </div>
 
-                      <label className="flex items-start gap-2.5 text-xs text-[#4A554E] cursor-pointer">
+                      <label className="flex items-start gap-2.5 text-xs text-[var(--muted-foreground)] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={consentGiven}
                           onChange={(e) => setConsentGiven(e.target.checked)}
-                          className="mt-0.5 rounded-sm border-[#C6D0C3] text-[#173D32]"
+                          className="mt-0.5 rounded border-[var(--input)] text-[var(--brand-green)]"
                         />
                         <span>
                           I confirm that this submission accurately reflects a real observation and acknowledge that coordinators verify submissions prior to public classification.
@@ -763,7 +768,7 @@ export function ReportIssuePage() {
                   )}
 
                   {/* Wizard Navigation Buttons */}
-                  <div className="pt-4 border-t border-[#ECEFE9] flex items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between gap-3">
                     {step > 1 ? (
                       <button
                         type="button"
@@ -771,7 +776,7 @@ export function ReportIssuePage() {
                           setStepError(null);
                           setStep((s) => Math.max(1, s - 1));
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium border border-[#D5DCD2] rounded-sm hover:border-[#173D32]"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium border border-[var(--border)] rounded-[10px] hover:border-[var(--brand-green)] text-[var(--foreground)]"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         Back
@@ -784,7 +789,7 @@ export function ReportIssuePage() {
                       <button
                         type="button"
                         onClick={handleNext}
-                        className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                        className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
                       >
                         Continue
                         <ChevronRight className="w-4 h-4" />
@@ -794,7 +799,7 @@ export function ReportIssuePage() {
                         type="button"
                         disabled={submitting}
                         onClick={handleSubmitFinal}
-                        className="px-6 py-2.5 text-sm font-semibold bg-[#32745A] text-white rounded-sm hover:bg-[#173D32] disabled:opacity-60"
+                        className="px-6 py-2.5 text-sm font-semibold bg-[var(--brand-green)] text-[#09120c] rounded-[10px] hover:opacity-90 disabled:opacity-60"
                       >
                         {submitting ? 'Submitting...' : 'Submit Environmental Report'}
                       </button>
@@ -806,16 +811,16 @@ export function ReportIssuePage() {
           </div>
 
           {/* RIGHT: REPORT STATUS TRACKER */}
-          <aside className="lg:col-span-5 bg-white border border-[#D5DCD2] rounded-sm p-6 space-y-5">
+          <aside className="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 space-y-5">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#32745A] mb-1">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)] mb-1">
                 <FileSearch className="w-4 h-4" />
                 Report Status Tracker
               </div>
-              <h2 className="font-display text-xl font-bold text-[#173D32]">
+              <h2 className="font-serif text-xl font-bold text-[var(--foreground)]">
                 Track an existing report
               </h2>
-              <p className="text-xs text-[#526057] mt-1">
+              <p className="text-xs text-[var(--muted-foreground)] mt-1">
                 Enter your reference code (e.g., <span className="font-mono">EG-2026-1041</span> or{' '}
                 <span className="font-mono">EG-2026-1042</span>) to view verification status and history.
               </p>
@@ -834,49 +839,49 @@ export function ReportIssuePage() {
                 onChange={(e) => setTrackCode(e.target.value)}
                 placeholder="EG-2026-1041"
                 aria-label="Report reference code"
-                className="flex-1 px-3 py-2 text-sm font-mono uppercase border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                className="flex-1 px-3 py-2 text-sm font-mono uppercase border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] rounded-[10px] focus:outline-none focus:border-[var(--brand-green)]"
               />
               <button
                 type="submit"
                 disabled={trackLoading}
-                className="px-4 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                className="px-4 py-2 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
               >
                 {trackLoading ? '...' : 'Track'}
               </button>
             </form>
 
             {trackSearched && !trackLoading && !trackedReport && (
-              <div className="p-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm text-xs text-[#526057]">
-                No report found matching reference <span className="font-mono font-semibold">{trackCode}</span>.
+              <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl text-xs text-[var(--muted-foreground)]">
+                No report found matching reference <span className="font-mono font-semibold text-[var(--foreground)]">{trackCode}</span>.
               </div>
             )}
 
             {trackedReport && (
-              <div className="pt-4 border-t border-[#ECEFE9] space-y-4">
+              <div className="pt-4 border-t border-[var(--border)] space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-mono text-xs text-[#526057]">
+                    <div className="font-mono text-xs text-[var(--muted-foreground)]">
                       {trackedReport.reference_code}
                     </div>
-                    <h3 className="font-display text-base font-bold text-[#173D32]">
+                    <h3 className="font-serif text-base font-bold text-[var(--foreground)]">
                       {trackedReport.location_name}
                     </h3>
                   </div>
                   <StatusBadge status={trackedReport.status} />
                 </div>
 
-                <div className="text-xs text-[#4A554E] space-y-1">
+                <div className="text-xs text-[var(--muted-foreground)] space-y-1">
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#32745A]" />
+                    <MapPin className="w-3.5 h-3.5 text-[var(--brand-green)]" />
                     <span>{trackedReport.category}</span>
                   </div>
                   {trackedReport.assigned_to && (
                     <div>
-                      <strong>Assigned Team:</strong> {trackedReport.assigned_to}
+                      <strong className="text-[var(--foreground)]">Assigned Team:</strong> {trackedReport.assigned_to}
                     </div>
                   )}
                   {trackedReport.rejection_reason && (
-                    <div className="p-2.5 bg-[#A64B3C]/10 border border-[#A64B3C]/25 text-[#8C3325] rounded-sm">
+                    <div className="p-2.5 bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg">
                       <strong>Rejection Reason:</strong> {trackedReport.rejection_reason}
                     </div>
                   )}
@@ -884,23 +889,23 @@ export function ReportIssuePage() {
 
                 {/* Status Timeline */}
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#526057] mb-3">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-3">
                     Verification Audit Timeline
                   </div>
-                  <ol className="space-y-3 border-l-2 border-[#D5DCD2] pl-4">
+                  <ol className="space-y-3 border-l-2 border-[var(--border)] pl-4">
                     {(trackedReport.history ?? []).map((item) => (
                       <li key={item.id} className="relative text-xs space-y-0.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#32745A] border-2 border-white absolute -left-[21px] top-1" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[var(--brand-green)] border-2 border-[var(--card)] absolute -left-[21px] top-1" />
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#173D32] capitalize">
+                          <span className="font-semibold text-[var(--foreground)] capitalize">
                             {item.new_status.replace('_', ' ')}
                           </span>
-                          <span className="text-[11px] text-[#526057] inline-flex items-center gap-1 tabular-nums">
+                          <span className="text-[11px] text-[var(--muted-foreground)] inline-flex items-center gap-1 tabular-nums">
                             <Clock className="w-3 h-3" />
                             {formatDateTime(item.created_at)}
                           </span>
                         </div>
-                        {item.note && <p className="text-[#4A554E]">{item.note}</p>}
+                        {item.note && <p className="text-[var(--muted-foreground)]">{item.note}</p>}
                       </li>
                     ))}
                   </ol>

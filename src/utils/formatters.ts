@@ -44,33 +44,33 @@ export const REPORT_STATUS_META: Record<
 > = {
   pending: {
     label: 'Pending Verification',
-    bg: 'bg-[#D49A42]/12',
-    text: 'text-[#845714]',
-    border: 'border-[#D49A42]/35',
+    bg: 'bg-[#d49a42]/20',
+    text: 'text-[#d49a42]',
+    border: 'border-[#d49a42]/40',
   },
   verified: {
     label: 'Verified Observation',
-    bg: 'bg-[#4B9EB4]/15',
-    text: 'text-[#1E5666]',
-    border: 'border-[#4B9EB4]/35',
+    bg: 'bg-[#4b9eb4]/20',
+    text: 'text-[#6ac3da]',
+    border: 'border-[#4b9eb4]/40',
   },
   in_progress: {
     label: 'Action In Progress',
-    bg: 'bg-[#32745A]/12',
-    text: 'text-[#173D32]',
-    border: 'border-[#32745A]/30',
+    bg: 'bg-[var(--brand-green-soft)]',
+    text: 'text-[var(--brand-green-ink)]',
+    border: 'border-[var(--brand-green)]/40',
   },
   resolved: {
     label: 'Resolved',
-    bg: 'bg-[#173D32]',
-    text: 'text-white',
-    border: 'border-[#173D32]',
+    bg: 'bg-[var(--brand-green)]',
+    text: 'text-[#031508]',
+    border: 'border-[var(--brand-green)]',
   },
   rejected: {
     label: 'Rejected',
-    bg: 'bg-[#A64B3C]/10',
-    text: 'text-[#8C3325]',
-    border: 'border-[#A64B3C]/30',
+    bg: 'bg-[#e57368]/15',
+    text: 'text-[#e57368]',
+    border: 'border-[#e57368]/35',
   },
 };
 
@@ -115,15 +115,15 @@ export const PROJECT_STATUS_META: Record<
 > = {
   planned: {
     label: 'Planned',
-    badgeClass: 'bg-[#4B9EB4]/15 text-[#1E5666] border-[#4B9EB4]/35',
+    badgeClass: 'bg-[#72adfb]/15 text-[#72adfb] border-[#72adfb]/35',
   },
   ongoing: {
     label: 'Ongoing',
-    badgeClass: 'bg-[#D49A42]/15 text-[#845714] border-[#D49A42]/35',
+    badgeClass: 'bg-[#d49a42]/20 text-[#d49a42] border-[#d49a42]/40',
   },
   completed: {
     label: 'Completed',
-    badgeClass: 'bg-[#32745A]/15 text-[#173D32] border-[#32745A]/30',
+    badgeClass: 'bg-[var(--brand-green-soft)] text-[var(--brand-green-ink)] border-[var(--brand-green)]/40',
   },
 };
 

@@ -38,6 +38,9 @@ const waterFormSchema = z.object({
 
 type WaterFormValues = z.infer<typeof waterFormSchema>;
 
+const FIELD_CLS =
+  'w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--brand-green)]';
+
 export function WaterReportForm({ onSubmitted }: { onSubmitted: (report: EnvironmentalReport) => void }) {
   const { user } = useAuth();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -145,26 +148,26 @@ export function WaterReportForm({ onSubmitted }: { onSubmitted: (report: Environ
 
   if (submittedRef) {
     return (
-      <div className="bg-white border border-[#32745A] rounded-sm p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2.5 text-[#173D32]">
-          <CheckCircle2 className="w-6 h-6 text-[#32745A]" />
-          <h3 className="font-display text-xl font-bold">Water Observation Recorded</h3>
+      <div className="bg-[var(--card)] border border-[var(--brand-green)] rounded-xl p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2.5 text-[var(--foreground)]">
+          <CheckCircle2 className="w-6 h-6 text-[var(--brand-green)]" />
+          <h3 className="font-serif text-xl font-bold">Water Observation Recorded</h3>
         </div>
-        <p className="text-sm text-[#4A554E] leading-relaxed">
-          Your submission has been logged as a <strong>pending citizen observation</strong> for coordinator review. Reference code:{' '}
-          <span className="font-mono font-bold text-[#173D32]">{submittedRef}</span>
+        <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Your submission has been logged as a <strong className="text-[var(--foreground)]">pending citizen observation</strong> for coordinator review. Reference code:{' '}
+          <span className="font-mono font-bold text-[var(--brand-green)]">{submittedRef}</span>
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <button
             type="button"
             onClick={() => setSubmittedRef(null)}
-            className="px-4 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+            className="px-4 py-2 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
           >
             Submit Another Observation
           </button>
           <Link
-            to={`/report-issue?track=${encodeURIComponent(submittedRef)}`}
-            className="px-4 py-2 text-sm font-medium border border-[#D5DCD2] rounded-sm hover:border-[#173D32]"
+            to={`/track-report?code=${encodeURIComponent(submittedRef)}`}
+            className="px-4 py-2 text-sm font-medium border border-[var(--border)] rounded-[10px] hover:border-[var(--brand-green)] text-[var(--foreground)]"
           >
             Track Report Status
           </Link>
@@ -174,48 +177,42 @@ export function WaterReportForm({ onSubmitted }: { onSubmitted: (report: Environ
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="bg-white border border-[#D5DCD2] rounded-sm p-6 sm:p-8 space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 sm:p-8 space-y-5">
       <div>
-        <h3 className="font-display text-xl font-bold text-[#173D32]">
+        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[var(--foreground)]">
           Log a Water Pollution Observation
         </h3>
-        <p className="text-xs text-[#526057] mt-1">
-          Reports enter verification queue and are never labeled as scientifically confirmed contamination without formal inspection.
+        <p className="text-xs text-[var(--muted-foreground)] mt-1">
+          Reports enter the verification queue and are never labeled as scientifically confirmed contamination without formal inspection.
         </p>
       </div>
 
       {submitError && (
-        <div className="p-3 text-sm bg-[#A64B3C]/10 border border-[#A64B3C]/30 text-[#8C3325] rounded-sm">
+        <div className="p-3 text-sm bg-red-500/10 border border-red-500/30 text-red-400 rounded-[10px]">
           {submitError}
         </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Observation Category *
           </label>
-          <select
-            {...register('category')}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white focus:outline-none focus:border-[#173D32]"
-          >
+          <select {...register('category')} className={FIELD_CLS}>
             {WATER_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
               </option>
             ))}
           </select>
-          {errors.category && <p className="text-xs text-[#8C3325] mt-1">{errors.category.message}</p>}
+          {errors.category && <p className="text-xs text-red-400 mt-1">{errors.category.message}</p>}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Water Body Type *
           </label>
-          <select
-            {...register('water_body_type')}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white focus:outline-none focus:border-[#173D32]"
-          >
+          <select {...register('water_body_type')} className={FIELD_CLS}>
             {WATER_BODY_OPTIONS.map((wb) => (
               <option key={wb} value={wb}>
                 {wb}
@@ -227,92 +224,92 @@ export function WaterReportForm({ onSubmitted }: { onSubmitted: (report: Environ
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Location / Water Body Name *
           </label>
           <input
             type="text"
             placeholder="e.g., Mula Riverbank near Sangamwadi Bridge"
             {...register('location_name')}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+            className={FIELD_CLS}
           />
           {errors.location_name && (
-            <p className="text-xs text-[#8C3325] mt-1">{errors.location_name.message}</p>
+            <p className="text-xs text-red-400 mt-1">{errors.location_name.message}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Date Observed *
           </label>
           <input
             type="date"
             {...register('observed_date')}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+            className={FIELD_CLS}
           />
           {errors.observed_date && (
-            <p className="text-xs text-[#8C3325] mt-1">{errors.observed_date.message}</p>
+            <p className="text-xs text-red-400 mt-1">{errors.observed_date.message}</p>
           )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Latitude (Optional)
           </label>
           <input
             type="text"
             placeholder="18.5204"
             {...register('latitude')}
-            className="w-full px-3 py-2 text-sm font-mono border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+            className={`${FIELD_CLS} font-mono`}
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Longitude (Optional)
           </label>
           <input
             type="text"
             placeholder="73.8567"
             {...register('longitude')}
-            className="w-full px-3 py-2 text-sm font-mono border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+            className={`${FIELD_CLS} font-mono`}
           />
         </div>
         <button
           type="button"
           onClick={handleUseLocation}
           disabled={geoLoading}
-          className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold border border-[#32745A] text-[#173D32] bg-[#F6F5EF] rounded-sm hover:bg-[#E7ECE5] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold border border-[var(--brand-green)] text-[var(--brand-green)] bg-[var(--brand-green-soft)] rounded-[10px] hover:opacity-90 disabled:opacity-50"
         >
           <Compass className="w-4 h-4" />
           {geoLoading ? 'Locating...' : 'Use My Coordinates'}
         </button>
       </div>
-      {geoNotice && <p className="text-xs text-[#526057]">{geoNotice}</p>}
+      {geoNotice && <p className="text-xs text-[var(--muted-foreground)]">{geoNotice}</p>}
 
       <div>
-        <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+        <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
           Visual Description &amp; Context *
         </label>
         <textarea
           rows={3}
           placeholder="Describe visual indicators (e.g., floating plastics, foam, odor, discharge pipe location) without assuming unverified chemical causes."
           {...register('description')}
-          className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+          className={FIELD_CLS}
         />
         {errors.description && (
-          <p className="text-xs text-[#8C3325] mt-1">{errors.description.message}</p>
+          <p className="text-xs text-red-400 mt-1">{errors.description.message}</p>
         )}
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+        <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
           Photograph Evidence (Optional · JPEG, PNG, WebP up to 5 MB)
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[#C6D0C3] rounded-sm cursor-pointer hover:border-[#173D32] bg-[#F6F5EF]">
-            <Upload className="w-4 h-4 text-[#32745A]" />
+          <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[var(--border)] rounded-[10px] cursor-pointer hover:border-[var(--brand-green)] bg-[var(--background)] text-[var(--foreground)]">
+            <Upload className="w-4 h-4 text-[var(--brand-green)]" />
             <span>{selectedFile ? selectedFile.name : 'Choose Photo'}</span>
             <input
               type="file"
@@ -328,66 +325,66 @@ export function WaterReportForm({ onSubmitted }: { onSubmitted: (report: Environ
                 setSelectedFile(null);
                 setPreviewUrl(null);
               }}
-              className="inline-flex items-center gap-1 text-xs text-[#8C3325] hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-red-400 hover:underline"
             >
               <X className="w-3.5 h-3.5" /> Remove photo
             </button>
           )}
         </div>
-        {fileError && <p className="text-xs text-[#8C3325] mt-1">{fileError}</p>}
+        {fileError && <p className="text-xs text-red-400 mt-1">{fileError}</p>}
         {previewUrl && (
           <img
             src={previewUrl}
             alt="Selected evidence preview"
-            className="mt-3 h-36 w-52 object-cover border border-[#D5DCD2] rounded-sm"
+            className="mt-3 h-36 w-52 object-cover border border-[var(--border)] rounded-xl"
           />
         )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Your Name (Optional, kept private)
           </label>
           <input
             type="text"
             {...register('contact_name')}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+            className={FIELD_CLS}
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+          <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
             Email for Updates (Optional, kept private)
           </label>
           <input
             type="email"
             {...register('contact_email')}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+            className={FIELD_CLS}
           />
           {errors.contact_email && (
-            <p className="text-xs text-[#8C3325] mt-1">{errors.contact_email.message}</p>
+            <p className="text-xs text-red-400 mt-1">{errors.contact_email.message}</p>
           )}
         </div>
       </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-[#4A554E] cursor-pointer">
+      <label className="flex items-start gap-2.5 text-xs text-[var(--muted-foreground)] cursor-pointer">
         <input
           type="checkbox"
           {...register('consent_given')}
-          className="mt-0.5 rounded-sm border-[#C6D0C3] text-[#173D32] focus:ring-[#32745A]"
+          className="mt-0.5 rounded border-[var(--input)] text-[var(--brand-green)] focus:ring-[var(--brand-green)]"
         />
         <span>
           I confirm this report reflects a genuine environmental observation and consent to coordinators reviewing the location and photo for verification.
         </span>
       </label>
       {errors.consent_given && (
-        <p className="text-xs text-[#8C3325]">{errors.consent_given.message}</p>
+        <p className="text-xs text-red-400">{errors.consent_given.message}</p>
       )}
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="px-6 py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A] disabled:opacity-60 transition-colors"
+        className="px-6 py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 disabled:opacity-60 transition-opacity"
       >
         {isSubmitting ? 'Submitting Observation...' : 'Submit Water Observation'}
       </button>

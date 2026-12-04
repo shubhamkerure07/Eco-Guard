@@ -30,15 +30,15 @@ export function ConfirmDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-[65] bg-black/50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
     >
-      <div className="bg-white border border-[#D5DCD2] rounded-sm max-w-md w-full overflow-hidden shadow-xl">
-        <div className="px-5 py-3.5 bg-[#FBFBF8] border-b border-[#D5DCD2] flex items-center justify-between">
+      <div className="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl max-w-md w-full overflow-hidden shadow-2xl">
+        <div className="px-5 py-3.5 bg-[var(--muted)] border-b border-[var(--border)] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertTriangle
-              className={`w-4 h-4 ${danger ? 'text-[#8C3325]' : 'text-[#D49A42]'}`}
+              className={`w-4 h-4 ${danger ? 'text-[#e57368]' : 'text-[#d49a42]'}`}
             />
-            <h2 id="confirm-dialog-title" className="font-display text-base font-bold text-[#173D32]">
+            <h2 id="confirm-dialog-title" className="text-base font-bold">
               {title}
             </h2>
           </div>
@@ -46,20 +46,20 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             aria-label="Close confirmation dialog"
-            className="text-[#526057] hover:text-[#173D32]"
+            className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-5">
-          <p className="text-sm text-[#4A554E] leading-relaxed">{message}</p>
+          <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{message}</p>
           <div className="flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onCancel}
               disabled={busy}
-              className="px-4 py-2 text-xs font-medium border border-[#D5DCD2] rounded-sm hover:border-[#173D32]"
+              className="px-4 py-2 text-xs font-medium border border-[var(--border)] rounded-lg hover:bg-[var(--muted)]"
             >
               {cancelLabel}
             </button>
@@ -67,10 +67,10 @@ export function ConfirmDialog({
               type="button"
               onClick={onConfirm}
               disabled={busy}
-              className={`px-4 py-2 text-xs font-semibold text-white rounded-sm disabled:opacity-60 ${
+              className={`px-4 py-2 text-xs font-semibold rounded-lg disabled:opacity-60 ${
                 danger
-                  ? 'bg-[#8C3325] hover:bg-[#73281C]'
-                  : 'bg-[#173D32] hover:bg-[#32745A]'
+                  ? 'bg-[#b73b2e] text-white hover:bg-[#9c2f24]'
+                  : 'bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] hover:opacity-90'
               }`}
             >
               {busy ? 'Processing...' : confirmLabel}

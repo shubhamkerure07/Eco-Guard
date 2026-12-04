@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
-import { AlertCircle, ArrowRight, Layers, MapPin, Search } from 'lucide-react';
+import { ArrowRight, Layers, MapPin, Search } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/dataService';
 import type { EnvironmentalReport, IssueType, ReportStatus } from '@/types';
 import { formatDate } from '@/utils/formatters';
 
 function getMarkerColor(report: EnvironmentalReport): string {
-  if (report.status === 'resolved') return '#32745A'; // Green: resolved
-  if (report.issue_type === 'water_pollution') return '#4B9EB4'; // Blue: water-related
-  return '#D49A42'; // Orange: waste-related
+  if (report.status === 'resolved') return '#60bc71'; // Brand green: resolved
+  if (report.issue_type === 'water_pollution') return '#72adfb'; // Water blue: water-related
+  return '#eab308'; // Amber: waste-related
 }
 
 export function CommunityMapPage() {
-  const { isDemoMode } = useAuth();
   const [searchParams] = useSearchParams();
   const initialType = searchParams.get('type') as IssueType | null;
 
@@ -115,10 +114,10 @@ export function CommunityMapPage() {
       const marker = L.circleMarker([lat, lng], {
         radius: isSelected ? 11 : 8,
         fillColor: color,
-        color: '#173D32',
+        color: '#09120c',
         weight: isSelected ? 2.5 : 1.5,
         opacity: 1,
-        fillOpacity: 0.9,
+        fillOpacity: 0.92,
       });
 
       marker.bindTooltip(`${rep.reference_code} · ${rep.location_name}`, {
@@ -140,53 +139,43 @@ export function CommunityMapPage() {
     }
   }, [mappableReports, selectedReport?.id]);
 
-  const hasDemoMarkers = reports.some((r) => r.is_demo);
-
   return (
-    <div className="py-10 lg:py-12">
+    <div className="bg-[var(--background)] pt-28 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Header & CTA */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-1">
+            <Breadcrumbs items={[{ label: 'Community Map' }]} />
+            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[var(--brand-green)] mb-1">
               Geospatial Ledger
             </p>
-            <h1 className="font-display text-3xl font-bold text-[#173D32]">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[var(--foreground)]">
               Community Environmental Map
             </h1>
-            <p className="text-sm text-[#4A554E] mt-1 max-w-2xl">
+            <p className="text-sm text-[var(--muted-foreground)] mt-1 max-w-2xl">
               Explore citizen observations plotted by database coordinates. Click any marker to inspect its verification status and timeline.
             </p>
           </div>
           <Link
             to="/report-issue"
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A] self-start"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 self-start"
           >
             Report Issue Here
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {(isDemoMode || hasDemoMarkers) && (
-          <div className="p-3.5 bg-[#D49A42]/12 border border-[#D49A42]/40 rounded-sm flex items-start gap-2.5 text-xs text-[#6B4A14]">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>
-              <strong>Demonstration Data Notice:</strong> Coordinates currently displayed include sample demonstration markers labeled <em>(Demo)</em> for watershed workflow visualization and do not claim active municipal contamination events.
-            </span>
-          </div>
-        )}
-
         {/* Filter Toolbar */}
-        <div className="bg-white border border-[#D5DCD2] rounded-sm p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           <div className="md:col-span-5 relative">
-            <Search className="w-4 h-4 text-[#526057] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search area, landmark, or reference code..."
               aria-label="Search map reports"
-              className="w-full pl-9 pr-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] rounded-[10px] focus:outline-none focus:border-[var(--brand-green)]"
             />
           </div>
 
@@ -195,7 +184,7 @@ export function CommunityMapPage() {
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as IssueType | 'all')}
               aria-label="Filter by issue category"
-              className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white focus:outline-none focus:border-[#173D32]"
+              className="w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--brand-green)]"
             >
               <option value="all">All Categories</option>
               <option value="water_pollution">Water Pollution</option>
@@ -208,7 +197,7 @@ export function CommunityMapPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as ReportStatus | 'all')}
               aria-label="Filter by report status"
-              className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white focus:outline-none focus:border-[#173D32]"
+              className="w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--brand-green)]"
             >
               <option value="all">All Statuses</option>
               <option value="pending">Pending</option>
@@ -218,29 +207,29 @@ export function CommunityMapPage() {
             </select>
           </div>
 
-          <div className="md:col-span-2 text-xs text-right font-medium text-[#526057] tabular-nums">
+          <div className="md:col-span-2 text-xs text-right font-medium text-[var(--muted-foreground)] tabular-nums">
             {loading ? 'Loading...' : `${mappableReports.length} plotted pins`}
           </div>
         </div>
 
         {/* Map + Selected Marker Detail Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 bg-white border border-[#D5DCD2] rounded-sm overflow-hidden flex flex-col">
+          <div className="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
             <div ref={mapContainerRef} className="w-full h-[460px] lg:h-[540px] z-10" />
-            <div className="px-4 py-3 bg-[#FBFBF8] border-t border-[#D5DCD2] flex flex-wrap items-center gap-5 text-xs text-[#3D4A42]">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Layers className="w-3.5 h-3.5 text-[#526057]" /> Legend:
+            <div className="px-4 py-3 bg-[var(--background)]/80 border-t border-[var(--border)] flex flex-wrap items-center gap-5 text-xs text-[var(--muted-foreground)]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
+                <Layers className="w-3.5 h-3.5 text-[var(--muted-foreground)]" /> Legend:
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-[#4B9EB4] border border-[#173D32]" />
+                <span className="w-3 h-3 rounded-full bg-[#72adfb] border border-[#09120c]" />
                 Water Observation
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-[#D49A42] border border-[#173D32]" />
+                <span className="w-3 h-3 rounded-full bg-[#eab308] border border-[#09120c]" />
                 Waste Dumping
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-[#32745A] border border-[#173D32]" />
+                <span className="w-3 h-3 rounded-full bg-[#60bc71] border border-[#09120c]" />
                 Resolved Site
               </span>
             </div>
@@ -248,29 +237,29 @@ export function CommunityMapPage() {
 
           {/* Detail Panel + Quick List */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-white border border-[#D5DCD2] rounded-sm p-5">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5">
               {selectedReport ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#526057]">
+                    <span className="font-mono text-xs font-semibold text-[var(--muted-foreground)]">
                       {selectedReport.reference_code}
                     </span>
                     <StatusBadge status={selectedReport.status} />
                   </div>
-                  <h2 className="font-display text-lg font-bold text-[#173D32]">
+                  <h2 className="font-serif text-lg font-bold text-[var(--foreground)]">
                     {selectedReport.location_name}
                   </h2>
-                  <div className="text-xs text-[#526057] space-y-1">
+                  <div className="text-xs text-[var(--muted-foreground)] space-y-1">
                     <div>
-                      <strong>Category:</strong> {selectedReport.category}
+                      <strong className="text-[var(--foreground)]">Category:</strong> {selectedReport.category}
                       {selectedReport.water_body_type ? ` (${selectedReport.water_body_type})` : ''}
                     </div>
                     <div className="tabular-nums">
-                      <strong>Observed:</strong> {formatDate(selectedReport.observed_date)}
+                      <strong className="text-[var(--foreground)]">Observed:</strong> {formatDate(selectedReport.observed_date)}
                     </div>
                     {selectedReport.latitude && selectedReport.longitude && (
                       <div className="font-mono">
-                        <strong>Coords:</strong> {selectedReport.latitude.toFixed(4)},{' '}
+                        <strong className="text-[var(--foreground)] font-sans">Coords:</strong> {selectedReport.latitude.toFixed(4)},{' '}
                         {selectedReport.longitude.toFixed(4)}
                       </div>
                     )}
@@ -279,34 +268,34 @@ export function CommunityMapPage() {
                     <img
                       src={selectedReport.images[0].public_url}
                       alt={selectedReport.location_name}
-                      className="w-full h-36 object-cover border border-[#D5DCD2] rounded-sm"
+                      className="w-full h-36 object-cover border border-[var(--border)] rounded-lg"
                     />
                   )}
-                  <p className="text-xs text-[#4A554E] leading-relaxed">
+                  <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
                     {selectedReport.description}
                   </p>
-                  <div className="pt-2 border-t border-[#ECEFE9] flex items-center justify-between">
+                  <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between">
                     <Link
-                      to={`/report-issue?track=${encodeURIComponent(selectedReport.reference_code)}`}
-                      className="text-xs font-semibold text-[#173D32] hover:text-[#32745A]"
+                      to={`/track-report?code=${encodeURIComponent(selectedReport.reference_code)}`}
+                      className="text-xs font-semibold text-[var(--brand-green)] hover:underline"
                     >
                       Inspect Full Status History &rarr;
                     </Link>
                   </div>
                 </div>
               ) : (
-                <div className="text-sm text-[#526057]">
+                <div className="text-sm text-[var(--muted-foreground)]">
                   No reports match your active filter criteria.
                 </div>
               )}
             </div>
 
             {/* Filtered List */}
-            <div className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#D5DCD2] bg-[#FBFBF8] text-xs font-semibold uppercase tracking-wider text-[#526057]">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--background)]/60 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
                 Matching Observations ({filteredReports.length})
               </div>
-              <div className="max-h-[260px] overflow-y-auto divide-y divide-[#ECEFE9]">
+              <div className="max-h-[260px] overflow-y-auto divide-y divide-[var(--border)]">
                 {filteredReports.map((rep) => (
                   <button
                     key={rep.id}
@@ -318,17 +307,17 @@ export function CommunityMapPage() {
                       }
                     }}
                     className={`w-full text-left px-4 py-3 transition-colors ${
-                      selectedReport?.id === rep.id ? 'bg-[#EEF2EC]' : 'hover:bg-[#F6F5EF]'
+                      selectedReport?.id === rep.id ? 'bg-[var(--brand-green-soft)]' : 'hover:bg-[var(--muted)]/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono text-[#526057]">{rep.reference_code}</span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#526057]">
+                      <span className="font-mono text-[var(--muted-foreground)]">{rep.reference_code}</span>
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
                         <MapPin className="w-3 h-3" />
                         {rep.issue_type === 'water_pollution' ? 'Water' : 'Waste'}
                       </span>
                     </div>
-                    <div className="text-sm font-semibold text-[#173D32] truncate mt-0.5">
+                    <div className="text-sm font-semibold text-[var(--foreground)] truncate mt-0.5">
                       {rep.location_name}
                     </div>
                   </button>

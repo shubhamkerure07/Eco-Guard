@@ -21,6 +21,14 @@ function escapeCsv(val: string | number | null | undefined): string {
   return s;
 }
 
+const TOOLTIP_STYLE = {
+  backgroundColor: 'var(--card)',
+  border: '1px solid var(--border)',
+  borderRadius: '10px',
+  color: 'var(--foreground)',
+  fontSize: '12px',
+};
+
 export function AdminAnalyticsPage() {
   const [reports, setReports] = useState<EnvironmentalReport[]>([]);
   const [wasteRecords, setWasteRecords] = useState<WasteCollectionRecord[]>([]);
@@ -90,7 +98,6 @@ export function AdminAnalyticsPage() {
       'observed_date',
       'status',
       'assigned_to',
-      'is_demo',
     ];
     const rows = filteredReports.map((r) =>
       [
@@ -104,7 +111,6 @@ export function AdminAnalyticsPage() {
         r.observed_date,
         r.status,
         r.assigned_to ?? '',
-        r.is_demo ? 'true' : 'false',
       ]
         .map(escapeCsv)
         .join(','),
@@ -119,16 +125,16 @@ export function AdminAnalyticsPage() {
     URL.revokeObjectURL(url);
   };
 
-  const STREAM_COLORS = ['#32745A', '#4B9EB4', '#2B6E82', '#D49A42', '#A64B3C'];
+  const STREAM_COLORS = ['#60bc71', '#72adfb', '#38bdf8', '#eab308', '#f87171'];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--foreground)]">
             Environmental Analytics &amp; Export
           </h1>
-          <p className="text-xs sm:text-sm text-[#526057] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
             Filter documented reports and waste recovery records by date range and category, or download CSV summaries.
           </p>
         </div>
@@ -137,7 +143,7 @@ export function AdminAnalyticsPage() {
           type="button"
           onClick={handleDownloadCsv}
           disabled={filteredReports.length === 0}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A] disabled:opacity-50 self-start"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 disabled:opacity-50 self-start"
         >
           <Download className="w-4 h-4" />
           Download CSV ({filteredReports.length})
@@ -145,13 +151,13 @@ export function AdminAnalyticsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-[#D5DCD2] rounded-sm p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#526057] mb-1">Issue Type</label>
+          <label className="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Issue Type</label>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as IssueType | 'all')}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white"
+            className="w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--brand-green)]"
           >
             <option value="all">All Categories</option>
             <option value="water_pollution">Water Pollution</option>
@@ -159,64 +165,64 @@ export function AdminAnalyticsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#526057] mb-1">From Date</label>
+          <label className="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">From Date</label>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
+            className="w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--brand-green)]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#526057] mb-1">To Date</label>
+          <label className="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">To Date</label>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm"
+            className="w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--brand-green)]"
           />
         </div>
       </div>
 
       {loading ? (
-        <div className="text-sm text-[#526057]">Loading analytics...</div>
+        <div className="text-sm text-[var(--muted-foreground)]">Loading analytics...</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white border border-[#D5DCD2] rounded-sm p-5">
-            <h2 className="font-display text-base font-bold text-[#173D32] mb-1">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5">
+            <h2 className="font-serif text-base font-bold text-[var(--foreground)] mb-1">
               Filtered Observations by Sub-Category
             </h2>
-            <p className="text-xs text-[#526057] mb-4 tabular-nums">
+            <p className="text-xs text-[var(--muted-foreground)] mb-4 tabular-nums">
               {filteredReports.length} matching records
             </p>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categoryBreakdown} layout="vertical" margin={{ left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE2" />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
-                  <YAxis type="category" dataKey="category" width={140} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="count" name="Reports" fill="#32745A" radius={[0, 2, 2, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis type="number" allowDecimals={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
+                  <YAxis type="category" dataKey="category" width={140} tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} />
+                  <Bar dataKey="count" name="Reports" fill="#60bc71" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="bg-white border border-[#D5DCD2] rounded-sm p-5">
-            <h2 className="font-display text-base font-bold text-[#173D32] mb-1">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5">
+            <h2 className="font-serif text-base font-bold text-[var(--foreground)] mb-1">
               Documented Waste Cleared by Stream (kg)
             </h2>
-            <p className="text-xs text-[#526057] mb-4">
+            <p className="text-xs text-[var(--muted-foreground)] mb-4">
               Aggregated from verified cleanup waste logs
             </p>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={wasteStreamTotals}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE2" />
-                  <XAxis dataKey="stream" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip />
-                  <Bar dataKey="kg" name="Kilograms" radius={[2, 2, 0, 0]}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="stream" tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
+                  <YAxis tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} />
+                  <Bar dataKey="kg" name="Kilograms" radius={[4, 4, 0, 0]}>
                     {wasteStreamTotals.map((_, i) => (
                       <Cell key={i} fill={STREAM_COLORS[i % STREAM_COLORS.length]} />
                     ))}

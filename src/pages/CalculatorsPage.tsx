@@ -80,15 +80,14 @@ export function CalculatorsPage() {
   const [waste, setWaste] = useState<WasteInputs>(DEFAULT_WASTE);
   const [water, setWater] = useState<WaterInputs>(DEFAULT_WATER);
 
-  // Calculator 1: Waste Impact Breakdown
   const wasteResult = useMemo(() => {
     const multiplierToKg = waste.unit === 'g' ? 0.001 : 1;
     const items = [
-      { key: 'wet', label: 'Wet / Organic', raw: parseNonNegative(waste.wet), color: '#32745A' },
-      { key: 'dry', label: 'Dry Recyclables', raw: parseNonNegative(waste.dry), color: '#4B9EB4' },
-      { key: 'plastic', label: 'Plastic Packaging', raw: parseNonNegative(waste.plastic), color: '#2B6E82' },
-      { key: 'ewaste', label: 'E-Waste', raw: parseNonNegative(waste.ewaste), color: '#D49A42' },
-      { key: 'other', label: 'Other / Reject', raw: parseNonNegative(waste.other), color: '#7D8A82' },
+      { key: 'wet', label: 'Wet / Organic', raw: parseNonNegative(waste.wet), color: '#60bc71' },
+      { key: 'dry', label: 'Dry Recyclables', raw: parseNonNegative(waste.dry), color: '#4b9eb4' },
+      { key: 'plastic', label: 'Plastic Packaging', raw: parseNonNegative(waste.plastic), color: '#72adfb' },
+      { key: 'ewaste', label: 'E-Waste', raw: parseNonNegative(waste.ewaste), color: '#d49a42' },
+      { key: 'other', label: 'Other / Reject', raw: parseNonNegative(waste.other), color: '#7d8a82' },
     ];
 
     const totalRaw = items.reduce((s, i) => s + i.raw, 0);
@@ -137,7 +136,6 @@ export function CalculatorsPage() {
     return { totalRaw, totalKg, breakdown, recs };
   }, [waste]);
 
-  // Calculator 2: Household Water Usage
   const waterResult = useMemo(() => {
     const members = Math.max(1, Math.round(parseNonNegative(water.members) || 1));
     const bathing = parseNonNegative(water.bathing);
@@ -233,38 +231,39 @@ export function CalculatorsPage() {
   return (
     <div className="py-10 lg:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div>
-          <Breadcrumbs items={[{ label: 'Environmental Calculators' }]} />
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
+        <div className="text-center max-w-3xl mx-auto">
+          <div className="flex justify-center">
+            <Breadcrumbs items={[{ label: 'Environmental Calculators' }]} />
+          </div>
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-green)] mb-2">
             <Calculator className="w-4 h-4" />
             Transparent Household Estimation Tools
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#173D32]">
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-[var(--foreground)]">
             Environmental Calculator Centre
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#4A554E] max-w-3xl leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
             Evaluate household waste composition and daily domestic water demand using open arithmetic formulas. Edit inputs anytime, reset defaults, or download your summary report.
           </p>
         </div>
 
-        {/* Scientific Integrity Notice */}
-        <div className="p-4 bg-[#D49A42]/12 border border-[#D49A42]/40 rounded-sm flex items-start gap-2.5 text-xs sm:text-sm text-[#6B4A14]">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>
-            <strong>Methodology Disclosure:</strong> Calculations below rely strictly on your entered estimates and standard arithmetic (<code className="font-mono">Monthly = Daily × 30</code>, <code className="font-mono">Per-Person = Daily ÷ Members</code>). They do not test physical water pollution or provide certified environmental audits.
+        <div className="p-4 bg-[#d49a42]/15 border border-[#d49a42]/40 rounded-xl flex items-start gap-2.5 text-xs sm:text-sm text-[#e8be74] dark:text-[#e8be74] text-[#7a5214]">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#d49a42]" />
+          <span className="text-[var(--foreground)]/90">
+            <strong>Methodology Disclosure:</strong> Calculations rely strictly on your entered estimates and transparent arithmetic (<code className="font-mono">Monthly = Daily × 30</code>, <code className="font-mono">Per-Person = Daily ÷ Members</code>). They do not measure physical water pollution or provide certified environmental audits.
           </span>
         </div>
 
         {/* CALCULATOR 1: WASTE IMPACT CALCULATOR */}
-        <section className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
-          <div className="px-6 py-4 bg-[#173D32] text-white flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-xl">
+          <div className="px-6 py-4 bg-[var(--brand-green-soft)] text-[var(--brand-green-ink)] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Recycle className="w-5 h-5 text-[#A9BFA7]" />
+              <Recycle className="w-5 h-5" />
               <div>
-                <h2 className="font-display text-lg font-bold">
+                <h2 className="font-serif text-xl font-bold">
                   Calculator 1: Waste Impact &amp; Segregation Breakdown
                 </h2>
-                <p className="text-xs text-[#C9D6CA]">
+                <p className="text-xs opacity-85">
                   Formula: Total = Σ(Streams) · Share % = (Stream ÷ Total) × 100
                 </p>
               </div>
@@ -273,7 +272,7 @@ export function CalculatorsPage() {
               <button
                 type="button"
                 onClick={() => setWaste(DEFAULT_WASTE)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs border border-[#6E8F7B] rounded-sm hover:bg-[#235243]"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs border border-current/25 rounded-lg hover:bg-black/10"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset
@@ -281,7 +280,7 @@ export function CalculatorsPage() {
               <button
                 type="button"
                 onClick={handleDownloadWaste}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#F6F5EF] text-[#173D32] rounded-sm hover:bg-white"
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-lg hover:opacity-90"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download Report
@@ -292,13 +291,13 @@ export function CalculatorsPage() {
           <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#202923] mb-1">
+                <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                   Measurement Unit
                 </label>
                 <select
                   value={waste.unit}
                   onChange={(e) => setWaste((w) => ({ ...w, unit: e.target.value as WeightUnit }))}
-                  className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] rounded-lg"
                 >
                   <option value="kg">Kilograms (kg)</option>
                   <option value="g">Grams (g)</option>
@@ -314,7 +313,7 @@ export function CalculatorsPage() {
                   { field: 'other' as const, label: `Other Waste (${waste.unit})` },
                 ].map((item) => (
                   <div key={item.field}>
-                    <label className="block text-xs font-semibold text-[#202923] mb-1">
+                    <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                       {item.label}
                     </label>
                     <input
@@ -323,7 +322,7 @@ export function CalculatorsPage() {
                       step="0.1"
                       value={waste[item.field]}
                       onChange={(e) => setWaste((w) => ({ ...w, [item.field]: e.target.value }))}
-                      className="w-full px-3 py-2 text-sm font-mono border border-[#C6D0C3] rounded-sm"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] rounded-lg"
                     />
                   </div>
                 ))}
@@ -332,28 +331,28 @@ export function CalculatorsPage() {
 
             <div className="lg:col-span-7 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm">
-                  <div className="text-xs uppercase tracking-wider text-[#526057]">
+                <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl">
+                  <div className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">
                     Total Recorded Waste
                   </div>
-                  <div className="font-display text-3xl font-bold text-[#173D32] tabular-nums mt-1">
+                  <div className="font-serif text-3xl font-bold text-[var(--foreground)] tabular-nums mt-1">
                     {wasteResult.totalRaw.toFixed(2)} {waste.unit}
                   </div>
                   {waste.unit === 'g' && (
-                    <div className="text-xs text-[#526057] tabular-nums">
+                    <div className="text-xs text-[var(--muted-foreground)] tabular-nums">
                       Equivalent to {wasteResult.totalKg.toFixed(3)} kg
                     </div>
                   )}
                 </div>
 
-                <div className="p-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm">
-                  <div className="text-xs uppercase tracking-wider text-[#526057] mb-1.5">
+                <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl">
+                  <div className="text-xs uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5">
                     Percentage Distribution
                   </div>
                   <div className="space-y-1 text-xs">
                     {wasteResult.breakdown.map((b) => (
                       <div key={b.key} className="flex items-center justify-between">
-                        <span className="text-[#3D4A42]">{b.label}</span>
+                        <span className="text-[var(--muted-foreground)]">{b.label}</span>
                         <span className="font-mono font-semibold tabular-nums">
                           {b.raw.toFixed(1)} {waste.unit} ({b.percent}%)
                         </span>
@@ -363,14 +362,22 @@ export function CalculatorsPage() {
                 </div>
               </div>
 
-              <div className="h-44 border border-[#ECEFE9] rounded-sm p-3">
+              <div className="h-44 border border-[var(--border)] bg-[var(--background)] rounded-xl p-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={wasteResult.breakdown} layout="vertical" margin={{ left: 25 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE2" />
-                    <XAxis type="number" unit="%" domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <YAxis type="category" dataKey="label" width={110} tick={{ fontSize: 11 }} />
-                    <Tooltip formatter={(val: number) => [`${val}%`, 'Share']} />
-                    <Bar dataKey="percent" radius={[0, 2, 2, 0]}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis type="number" unit="%" domain={[0, 100]} tick={{ fill: '#a3aea3', fontSize: 11 }} />
+                    <YAxis type="category" dataKey="label" width={110} tick={{ fill: '#a3aea3', fontSize: 11 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'var(--card)',
+                        borderColor: 'var(--border)',
+                        color: 'var(--foreground)',
+                        borderRadius: '8px',
+                      }}
+                      formatter={(val: number) => [`${val}%`, 'Share']}
+                    />
+                    <Bar dataKey="percent" radius={[0, 4, 4, 0]}>
                       {wasteResult.breakdown.map((b) => (
                         <Cell key={b.key} fill={b.color} />
                       ))}
@@ -379,14 +386,14 @@ export function CalculatorsPage() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="p-4 bg-[#FBFBF8] border border-[#D5DCD2] rounded-sm space-y-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#173D32]">
+              <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl space-y-2">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">
                   Segregation Recommendations
                 </div>
-                <ul className="space-y-1.5 text-xs sm:text-sm text-[#3D4A42]">
+                <ul className="space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]/90">
                   {wasteResult.recs.map((rec) => (
                     <li key={rec} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#32745A] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--brand-green)] shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </li>
                   ))}
@@ -397,15 +404,15 @@ export function CalculatorsPage() {
         </section>
 
         {/* CALCULATOR 2: HOUSEHOLD WATER USAGE CALCULATOR */}
-        <section className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
-          <div className="px-6 py-4 bg-[#1E5666] text-white flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-xl">
+          <div className="px-6 py-4 bg-[#102933] text-white border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Droplets className="w-5 h-5 text-[#A7DCE8]" />
+              <Droplets className="w-5 h-5 text-[#72adfb]" />
               <div>
-                <h2 className="font-display text-lg font-bold">
+                <h2 className="font-serif text-xl font-bold">
                   Calculator 2: Household Water Usage Estimator
                 </h2>
-                <p className="text-xs text-[#CBE9F0]">
+                <p className="text-xs text-[#cbe9f0]">
                   Formulas: Monthly = Daily × 30 · Per-Person = Daily ÷ Members
                 </p>
               </div>
@@ -414,7 +421,7 @@ export function CalculatorsPage() {
               <button
                 type="button"
                 onClick={() => setWater(DEFAULT_WATER)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs border border-[#72B9CA] rounded-sm hover:bg-[#266B7E]"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs border border-white/25 rounded-lg hover:bg-white/10"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset
@@ -422,7 +429,7 @@ export function CalculatorsPage() {
               <button
                 type="button"
                 onClick={handleDownloadWater}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#F6F5EF] text-[#173D32] rounded-sm hover:bg-white"
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-lg hover:opacity-90"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download Report
@@ -433,7 +440,7 @@ export function CalculatorsPage() {
           <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#202923] mb-1">
+                <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                   Number of Household Members
                 </label>
                 <input
@@ -442,7 +449,7 @@ export function CalculatorsPage() {
                   max="50"
                   value={water.members}
                   onChange={(e) => setWater((w) => ({ ...w, members: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm font-mono border border-[#C6D0C3] rounded-sm"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] rounded-lg"
                 />
               </div>
 
@@ -454,7 +461,7 @@ export function CalculatorsPage() {
                 { field: 'other' as const, label: 'Other Daily Usage (L/day)' },
               ].map((item) => (
                 <div key={item.field}>
-                  <label className="block text-xs font-semibold text-[#202923] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                     {item.label}
                   </label>
                   <input
@@ -463,7 +470,7 @@ export function CalculatorsPage() {
                     step="1"
                     value={water[item.field]}
                     onChange={(e) => setWater((w) => ({ ...w, [item.field]: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm font-mono border border-[#C6D0C3] rounded-sm"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[var(--input)] bg-[var(--background)] text-[var(--foreground)] rounded-lg"
                   />
                 </div>
               ))}
@@ -471,45 +478,45 @@ export function CalculatorsPage() {
 
             <div className="lg:col-span-7 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm">
-                  <div className="text-xs uppercase tracking-wider text-[#526057]">
+                <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl">
+                  <div className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">
                     Daily Estimate
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#1E5666] tabular-nums mt-1">
+                  <div className="font-serif text-2xl font-bold text-[#72adfb] tabular-nums mt-1">
                     {waterResult.dailyLiters.toFixed(0)} L
                   </div>
-                  <div className="text-[11px] text-[#526057]">per household / day</div>
+                  <div className="text-[11px] text-[var(--muted-foreground)]">per household / day</div>
                 </div>
-                <div className="p-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm">
-                  <div className="text-xs uppercase tracking-wider text-[#526057]">
+                <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl">
+                  <div className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">
                     Monthly Estimate
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#173D32] tabular-nums mt-1">
+                  <div className="font-serif text-2xl font-bold text-[var(--foreground)] tabular-nums mt-1">
                     {waterResult.monthlyLiters.toFixed(0)} L
                   </div>
-                  <div className="text-[11px] text-[#526057]">30-day projection</div>
+                  <div className="text-[11px] text-[var(--muted-foreground)]">30-day projection</div>
                 </div>
-                <div className="p-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm">
-                  <div className="text-xs uppercase tracking-wider text-[#526057]">
+                <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl">
+                  <div className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">
                     Per-Person Usage
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#32745A] tabular-nums mt-1">
+                  <div className="font-serif text-2xl font-bold text-[var(--brand-green)] tabular-nums mt-1">
                     {waterResult.perPersonDaily.toFixed(1)} L
                   </div>
-                  <div className="text-[11px] text-[#526057]">
+                  <div className="text-[11px] text-[var(--muted-foreground)]">
                     across {waterResult.members} member(s)
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 bg-[#FBFBF8] border border-[#D5DCD2] rounded-sm space-y-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#173D32]">
+              <div className="p-4 bg-[var(--background)] border border-[var(--border)] rounded-xl space-y-2">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#4b9eb4]">
                   Water Conservation Recommendations
                 </div>
-                <ul className="space-y-1.5 text-xs sm:text-sm text-[#3D4A42]">
+                <ul className="space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]/90">
                   {waterResult.recs.map((rec) => (
                     <li key={rec} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#4B9EB4] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#4b9eb4] shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </li>
                   ))}

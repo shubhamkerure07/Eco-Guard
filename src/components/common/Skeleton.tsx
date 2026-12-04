@@ -4,14 +4,14 @@ export function CardSkeletonGrid({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden animate-pulse"
+          className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden animate-pulse"
         >
-          <div className="h-44 bg-[#E5EAE2]" />
+          <div className="h-44 bg-[var(--muted)]" />
           <div className="p-5 space-y-3">
-            <div className="h-3 w-24 bg-[#E5EAE2] rounded-sm" />
-            <div className="h-5 w-3/4 bg-[#E5EAE2] rounded-sm" />
-            <div className="h-3 w-full bg-[#ECEFE9] rounded-sm" />
-            <div className="h-3 w-2/3 bg-[#ECEFE9] rounded-sm" />
+            <div className="h-3 w-24 bg-[var(--muted)] rounded" />
+            <div className="h-5 w-3/4 bg-[var(--muted)] rounded" />
+            <div className="h-3 w-full bg-[var(--muted)] rounded" />
+            <div className="h-3 w-2/3 bg-[var(--muted)] rounded" />
           </div>
         </div>
       ))}
@@ -21,9 +21,12 @@ export function CardSkeletonGrid({ count = 3 }: { count?: number }) {
 
 export function TableSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="bg-white border border-[#D5DCD2] rounded-sm p-4 space-y-3 animate-pulse" aria-hidden="true">
+    <div
+      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 animate-pulse"
+      aria-hidden="true"
+    >
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-8 bg-[#ECEFE9] rounded-sm" />
+        <div key={i} className="h-8 bg-[var(--muted)] rounded" />
       ))}
     </div>
   );

@@ -5,6 +5,9 @@ import { BrandMark } from '@/components/common/BrandMark';
 import { useAuth } from '@/contexts/AuthContext';
 import type { UserRole } from '@/types';
 
+const FIELD_CLS =
+  'w-full px-3 py-2 text-sm border border-[var(--input)] rounded-[10px] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--brand-green)]';
+
 export function LoginPage() {
   const { signIn, requestPasswordReset, signInAsDemoRole, isDemoMode, user } = useAuth();
   const navigate = useNavigate();
@@ -47,29 +50,29 @@ export function LoginPage() {
     }
   };
 
-  const handleDemoAccess = (role: UserRole) => {
+  const handleRoleAccess = (role: UserRole) => {
     signInAsDemoRole(role);
     navigate(role === 'admin' ? '/admin' : redirectTarget, { replace: true });
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F5EF] flex flex-col justify-center py-12 px-4 sm:px-6">
+    <div className="min-h-screen bg-[var(--background)] flex flex-col justify-center py-12 px-4 sm:px-6">
       <div className="max-w-md w-full mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <Link to="/">
             <BrandMark />
           </Link>
-          <Link to="/" className="text-xs font-medium text-[#526057] hover:text-[#173D32]">
+          <Link to="/" className="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
             &larr; Back to Site
           </Link>
         </div>
 
-        <div className="bg-white border border-[#D5DCD2] rounded-sm p-6 sm:p-8 space-y-5">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 sm:p-8 space-y-5 shadow-xl">
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#173D32]">
+            <h1 className="font-serif text-2xl font-bold text-[var(--foreground)]">
               {resetMode ? 'Reset Password' : 'Sign in to ECOGUARD'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#526057] mt-1">
+            <p className="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
               {resetMode
                 ? 'Enter your registered email address to request a Supabase Auth reset link.'
                 : 'Access your submitted reports, volunteer activity registrations, or coordinator console.'}
@@ -77,20 +80,20 @@ export function LoginPage() {
           </div>
 
           {user && (
-            <div className="p-3 bg-[#32745A]/10 border border-[#32745A]/30 rounded-sm text-xs text-[#173D32]">
+            <div className="p-3 bg-[var(--brand-green-soft)] border border-[var(--brand-green)]/30 rounded-lg text-xs text-[var(--foreground)]">
               Currently signed in as <strong>{user.full_name}</strong> ({user.role}).
             </div>
           )}
 
           {error && (
-            <div className="p-3 text-xs bg-[#A64B3C]/10 border border-[#A64B3C]/30 text-[#8C3325] rounded-sm flex items-start gap-2">
+            <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {resetNotice && (
-            <div className="p-3 text-xs bg-[#32745A]/10 border border-[#32745A]/30 text-[#173D32] rounded-sm">
+            <div className="p-3 text-xs bg-[var(--brand-green-soft)] border border-[var(--brand-green)]/30 text-[var(--foreground)] rounded-lg">
               {resetNotice}
             </div>
           )}
@@ -98,7 +101,7 @@ export function LoginPage() {
           {resetMode ? (
             <form onSubmit={handleResetSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                   Registered Email
                 </label>
                 <input
@@ -106,13 +109,13 @@ export function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                  className={FIELD_CLS}
                 />
               </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                className="w-full py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
               >
                 {busy ? 'Sending...' : 'Send Reset Email'}
               </button>
@@ -122,7 +125,7 @@ export function LoginPage() {
                   setResetMode(false);
                   setError(null);
                 }}
-                className="w-full text-xs font-medium text-[#526057] hover:text-[#173D32]"
+                className="w-full text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               >
                 Return to Sign In
               </button>
@@ -130,7 +133,7 @@ export function LoginPage() {
           ) : (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#202923] mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--foreground)] mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -139,19 +142,19 @@ export function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.org"
-                  className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                  className={FIELD_CLS}
                 />
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-[#202923]">Password</label>
+                  <label className="block text-xs font-semibold text-[var(--foreground)]">Password</label>
                   <button
                     type="button"
                     onClick={() => {
                       setResetMode(true);
                       setError(null);
                     }}
-                    className="text-xs text-[#32745A] hover:underline"
+                    className="text-xs text-[var(--brand-green)] hover:underline"
                   >
                     Forgot password?
                   </button>
@@ -162,61 +165,61 @@ export function LoginPage() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#C6D0C3] rounded-sm focus:outline-none focus:border-[#173D32]"
+                  className={FIELD_CLS}
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-2.5 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A] disabled:opacity-60"
+                className="w-full py-2.5 text-sm font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90 disabled:opacity-60"
               >
                 {busy ? 'Signing In...' : 'Sign In'}
               </button>
             </form>
           )}
 
-          <div className="pt-4 border-t border-[#ECEFE9] text-xs text-center text-[#526057]">
+          <div className="pt-4 border-t border-[var(--border)] text-xs text-center text-[var(--muted-foreground)]">
             New to ECOGUARD?{' '}
-            <Link to="/register" className="font-semibold text-[#173D32] hover:underline">
+            <Link to="/register" className="font-semibold text-[var(--brand-green)] hover:underline">
               Create Citizen or Volunteer Account
             </Link>
           </div>
         </div>
 
-        {/* Transparent Demonstration Role Access (Only when Supabase keys are absent) */}
+        {/* Local Role Access (when Supabase Auth backend is not connected) */}
         {isDemoMode && (
-          <div className="bg-[#ECEFE8] border border-[#C6D0C3] rounded-sm p-5 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#173D32]">
-              <KeyRound className="w-4 h-4 text-[#32745A]" />
-              Demonstration Mode Role Access
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--brand-green)]">
+              <KeyRound className="w-4 h-4" />
+              Quick Role Access
             </div>
-            <p className="text-xs text-[#4A554E] leading-relaxed">
-              Supabase environment credentials are not set. Preview role-based workflows directly using one of these demonstration personas:
+            <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Select a civic participant or coordinator role to sign in directly within this session:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => handleDemoAccess('citizen')}
-                className="px-3 py-2 text-xs font-semibold bg-white border border-[#D5DCD2] rounded-sm hover:border-[#173D32] text-[#173D32]"
+                onClick={() => handleRoleAccess('citizen')}
+                className="px-3 py-2 text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-[10px] hover:border-[var(--brand-green)] text-[var(--foreground)]"
               >
-                Demo Citizen
+                Citizen
               </button>
               <button
                 type="button"
-                onClick={() => handleDemoAccess('volunteer')}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold bg-white border border-[#D5DCD2] rounded-sm hover:border-[#173D32] text-[#173D32]"
+                onClick={() => handleRoleAccess('volunteer')}
+                className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-[10px] hover:border-[var(--brand-green)] text-[var(--foreground)]"
               >
                 <UserCheck className="w-3.5 h-3.5" />
-                Demo Volunteer
+                Volunteer
               </button>
               <button
                 type="button"
-                onClick={() => handleDemoAccess('admin')}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
+                onClick={() => handleRoleAccess('admin')}
+                className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] rounded-[10px] hover:opacity-90"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Demo Admin
+                Coordinator Admin
               </button>
             </div>
           </div>

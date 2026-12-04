@@ -16,14 +16,16 @@ export function Breadcrumbs({
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`text-xs mb-4 ${inverted ? 'text-[#C9D6CA]' : 'text-[#526057]'}`}
+      className={`text-xs mb-4 ${inverted ? 'text-[#aebcae]' : 'text-[var(--muted-foreground)]'}`}
     >
       <ol className="flex flex-wrap items-center gap-1.5">
         <li>
           <Link
             to="/"
             className={
-              inverted ? 'hover:text-white hover:underline' : 'hover:text-[#173D32] hover:underline'
+              inverted
+                ? 'hover:text-white hover:underline'
+                : 'hover:text-[var(--foreground)] hover:underline'
             }
           >
             Home
@@ -33,22 +35,24 @@ export function Breadcrumbs({
           const isLast = idx === items.length - 1;
           return (
             <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5">
-              <ChevronRight
-                className={`w-3.5 h-3.5 ${inverted ? 'text-[#A9BFA7]' : 'text-[#A9BFA7]'}`}
-              />
+              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
               {item.to && !isLast ? (
                 <Link
                   to={item.to}
                   className={
                     inverted
                       ? 'hover:text-white hover:underline'
-                      : 'hover:text-[#173D32] hover:underline'
+                      : 'hover:text-[var(--foreground)] hover:underline'
                   }
                 >
                   {item.label}
                 </Link>
               ) : (
-                <span className={`font-medium ${inverted ? 'text-white' : 'text-[#173D32]'}`}>
+                <span
+                  className={`font-medium ${
+                    inverted ? 'text-white' : 'text-[var(--foreground)]'
+                  }`}
+                >
                   {item.label}
                 </span>
               )}

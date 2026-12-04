@@ -43,17 +43,17 @@ import { fileToDataUrl, validateEvidenceFile } from '@/utils/fileValidation';
 import { generateReferenceCode } from '@/utils/formatters';
 
 const STORAGE_KEYS = {
-  reports: 'ecoguard_demo_v1_reports',
-  activities: 'ecoguard_demo_v1_activities',
-  registrations: 'ecoguard_demo_v1_registrations',
-  waste: 'ecoguard_demo_v1_waste',
-  contacts: 'ecoguard_demo_v1_contacts',
-  profiles: 'ecoguard_demo_v1_profiles',
-  projects: 'ecoguard_demo_v2_projects',
-  partners: 'ecoguard_demo_v2_partners',
-  inquiries: 'ecoguard_demo_v2_inquiries',
-  news: 'ecoguard_demo_v2_news',
-  faqs: 'ecoguard_demo_v2_faqs',
+  reports: 'ecoguard_v3_reports',
+  activities: 'ecoguard_v3_activities',
+  registrations: 'ecoguard_v3_registrations',
+  waste: 'ecoguard_v3_waste',
+  contacts: 'ecoguard_v3_contacts',
+  profiles: 'ecoguard_v3_profiles',
+  projects: 'ecoguard_v3_projects',
+  partners: 'ecoguard_v3_partners',
+  inquiries: 'ecoguard_v3_inquiries',
+  news: 'ecoguard_v3_news',
+  faqs: 'ecoguard_v3_faqs',
 };
 
 function readStore<T>(key: string, fallback: T): T {
@@ -365,7 +365,7 @@ export const dataService = {
       consent_given: input.consent_given,
       status: 'pending',
       is_public_approved: true,
-      is_demo: true,
+      is_demo: false,
       images,
       history: [
         {
@@ -374,7 +374,7 @@ export const dataService = {
           previous_status: null,
           new_status: 'pending',
           changed_by_name: 'System Intake',
-          note: 'Observation logged in Demonstration Mode; awaiting coordinator verification.',
+          note: 'Observation logged; awaiting coordinator verification.',
           created_at: now,
         },
       ],

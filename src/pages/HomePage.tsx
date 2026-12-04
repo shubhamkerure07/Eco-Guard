@@ -1,78 +1,63 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Calculator,
   Calendar,
-  CheckCircle2,
-  ClipboardCheck,
   Droplets,
-  FileSearch,
   MapPin,
   Recycle,
-  ShieldAlert,
-  TrendingUp,
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   MotionReveal,
-  ScrollExpandBar,
   ScrollWordReveal,
 } from '@/components/common/MotionPrimitives';
-import { RevealSection } from '@/components/common/RevealSection';
-import { AWARENESS_ARTICLES } from '@/data/educationalData';
 import { PublicImpactDashboard } from '@/features/dashboard/PublicImpactDashboard';
 import { dataService } from '@/services/dataService';
-import type { CommunityActivity, EnvironmentalReport, WasteCollectionRecord } from '@/types';
-import { ACTIVITY_CATEGORY_LABELS, ARTICLE_CATEGORY_LABELS, formatDate } from '@/utils/formatters';
+import type {
+  CommunityActivity,
+  EnvironmentalReport,
+  NewsArticle,
+  PartnerEntry,
+  WasteCollectionRecord,
+} from '@/types';
+import {
+  ACTIVITY_CATEGORY_LABELS,
+  formatDate,
+  NEWS_CATEGORY_LABELS,
+  PARTNER_CATEGORY_LABELS,
+} from '@/utils/formatters';
 
-const PROCESS_STEPS = [
+const WHAT_IS_ECOGUARD_ITEMS = [
   {
-    step: '01',
-    key: 'report',
-    title: 'Report',
-    subtitle: 'Structured citizen field intake',
-    icon: ShieldAlert,
+    title: 'Community-First, Purpose-Driven Ledger',
     detail:
-      'Citizens and student volunteers submit water pollution observations or illegal waste dumping with landmark details, optional GPS coordinates, date observed, and photographic evidence.',
-    outcome: 'Generates a unique tracking code (EG-YYYY-XXXX) while keeping reporter contact details private.',
+      'Built for NSS student units and neighborhood residents to replace scattered complaints with structured water and waste observations.',
   },
   {
-    step: '02',
-    key: 'verify',
-    title: 'Verify',
-    subtitle: 'Coordinator & field review',
-    icon: FileSearch,
+    title: 'Verified Coordinator Triage',
     detail:
-      'Authorized coordinators inspect submitted images and coordinates, check for duplicate entries, and dispatch volunteer teams for on-site verification. Unverified claims are never marked as confirmed contamination.',
-    outcome: 'Every status change—verified, in progress, or rejected with reason—is recorded in an audit timeline.',
+      'Every submission receives a trackable reference code and undergoes coordinator review—never conflating visual observations with lab water tests.',
   },
   {
-    step: '03',
-    key: 'act',
-    title: 'Act',
-    subtitle: 'Community drives & civic escalation',
-    icon: ClipboardCheck,
+    title: 'Citizen Empowerment & Tools',
     detail:
-      'Verified waste accumulations are routed to organized NSS cleanup drives and segregation stations; water outfall anomalies are escalated to municipal or pollution-control channels.',
-    outcome: 'Volunteers register directly for scheduled local drives with transparent capacity tracking.',
+      'Interactive 5-stream waste segregation selectors, household calculators, and localized cleanup events make daily action practical.',
   },
   {
-    step: '04',
-    key: 'improve',
-    title: 'Improve',
-    subtitle: 'Documented waste recovery & literacy',
-    icon: TrendingUp,
+    title: 'Alignment & Civic Values',
     detail:
-      'Post-activity waste weights are logged across wet, dry, plastic, e-waste, and hazardous streams while educational guides build long-term household segregation habits.',
-    outcome: 'Public map markers turn green upon documented resolution, closing the civic feedback loop.',
+      'Guided by integrity, transparency, accountability, and collaboration across campuses, residential wards, and recovery networks.',
   },
 ];
 
 export function HomePage() {
-  const [activeProcessIdx, setActiveProcessIdx] = useState(0);
   const [reports, setReports] = useState<EnvironmentalReport[]>([]);
   const [activities, setActivities] = useState<CommunityActivity[]>([]);
   const [wasteRecords, setWasteRecords] = useState<WasteCollectionRecord[]>([]);
+  const [partners, setPartners] = useState<PartnerEntry[]>([]);
+  const [news, setNews] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -81,12 +66,16 @@ export function HomePage() {
       dataService.listPublicReports(),
       dataService.listActivities(),
       dataService.listWasteRecords(),
+      dataService.listPartners(false),
+      dataService.listNewsArticles(false),
     ])
-      .then(([repData, actData, wasteData]) => {
+      .then(([repData, actData, wasteData, partData, newsData]) => {
         if (!active) return;
         setReports(repData);
         setActivities(actData);
         setWasteRecords(wasteData);
+        setPartners(partData);
+        setNews(newsData);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -96,510 +85,498 @@ export function HomePage() {
     };
   }, []);
 
-  const activeProcess = PROCESS_STEPS[activeProcessIdx];
-  const featuredArticles = AWARENESS_ARTICLES.slice(0, 3);
-  const featuredActivities = activities.slice(0, 3);
+  const heroStats = useMemo(() => {
+    const totalReports = reports.length;
+    const totalWasteKg = Math.round(
+      wasteRecords.reduce(
+        (sum, rec) =>
+          sum +
+          Number(rec.wet_waste_kg) +
+          Number(rec.dry_waste_kg) +
+          Number(rec.plastic_waste_kg) +
+          Number(rec.ewaste_kg) +
+          Number(rec.hazardous_kg),
+        0,
+      ),
+    );
+    const activeVolunteers = activities.reduce((sum, a) => sum + a.registered_count, 0);
+    return { totalReports, totalWasteKg, activeVolunteers };
+  }, [reports, wasteRecords, activities]);
+
+  const upcomingEvents = useMemo(
+    () => activities.filter((a) => a.status === 'published').slice(0, 3),
+    [activities],
+  );
+
+  const marqueePartners = useMemo(() => [...partners, ...partners], [partners]);
 
   return (
     <div>
-      {/* SECTION 1: HERO */}
-      <section className="relative bg-[#173D32] text-[#F6F5EF] overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
-          <MotionReveal
-            variant="slide-left"
-            className="lg:col-span-6 px-4 sm:px-6 lg:px-8 py-14 lg:py-20 flex flex-col justify-center relative z-10"
-          >
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#A9BFA7] mb-5">
-              <span className="w-6 h-[1px] bg-[#A9BFA7]" />
-              NSS Community Environmental Platform
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] text-white mb-5">
-              A cleaner environment starts with collective action.
-            </h1>
-            <p className="text-base sm:text-lg text-[#D5E0D5] leading-relaxed max-w-xl mb-8">
-              ECOGUARD connects citizens, student volunteers, and civic coordinators to document local water pollution, practice accurate waste segregation, and verify measurable community cleanups.
-            </p>
-            <div className="flex flex-wrap items-center gap-3.5">
-              <Link
-                to="/report-issue"
-                className="nav-press-feedback inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold bg-[#F6F5EF] text-[#173D32] rounded-sm hover:bg-white"
-              >
-                Report an Issue
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/community-map"
-                className="nav-press-feedback inline-flex items-center gap-2 px-5 py-3 text-sm font-medium border border-[#6E8F7B] text-[#F6F5EF] rounded-sm hover:bg-[#235243]"
-              >
-                Explore Community Map
-              </Link>
-            </div>
-            <div className="mt-10 pt-6 border-t border-[#2A5B4B] grid grid-cols-3 gap-4 max-w-md text-xs">
-              <div>
-                <div className="text-[#A9BFA7] uppercase tracking-wider">Intake</div>
-                <div className="font-semibold text-white mt-0.5">Geo + Photo</div>
-              </div>
-              <div>
-                <div className="text-[#A9BFA7] uppercase tracking-wider">Review</div>
-                <div className="font-semibold text-white mt-0.5">Verified Triage</div>
-              </div>
-              <div>
-                <div className="text-[#A9BFA7] uppercase tracking-wider">Fieldwork</div>
-                <div className="font-semibold text-white mt-0.5">NSS Drives</div>
-              </div>
-            </div>
-          </MotionReveal>
-
-          <MotionReveal variant="zoom-in" delayMs={120} className="lg:col-span-6 relative min-h-[300px] lg:min-h-full">
+      {/* SECTION 1: FULL-VIEWPORT HERO + OVERLAPPING STICKY "WHAT IS ECOGUARD?" */}
+      <section className="relative bg-[var(--hero-bg)] text-[var(--hero-fg)]">
+        <div className="relative min-h-screen flex flex-col justify-between pt-24 pb-10 overflow-hidden">
+          {/* Atmospheric full-bleed forest/river background */}
+          <div className="absolute inset-0">
             <img
               src="/images/hero-watershed.jpg"
-              alt="Community volunteers conducting morning riverfront cleanup and water quality observation"
-              width={1200}
-              height={675}
+              alt="Volunteers conducting morning riverfront cleanup and water quality observation"
+              width={1440}
+              height={900}
               loading="eager"
               fetchPriority="high"
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center opacity-55"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#173D32]/65 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#173D32] lg:via-[#173D32]/20 lg:to-transparent"
+              className="absolute inset-0 bg-gradient-to-b from-[#020a04]/85 via-[#020a04]/60 to-[#020a04]"
             />
-          </MotionReveal>
-        </div>
-      </section>
+          </div>
 
-      {/* SECTION 2: ENVIRONMENTAL CHALLENGES */}
-      <section className="py-16 lg:py-22 border-b border-[#D5DCD2] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollExpandBar className="mb-10" />
-          <MotionReveal variant="fade-down" className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
-              Core Civic Priorities
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
-              Three interconnected local environmental challenges
-            </h2>
-            <p className="mt-3 text-[#4A554E] leading-relaxed">
-              Urban streams, roadside storm drains, and neighborhood waste points share the same watershed. Addressing one requires structured reporting and source-level discipline across all three.
-            </p>
-          </MotionReveal>
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center py-10">
+            <div className="max-w-3xl space-y-6">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#a9e2b0]">
+                <span className="w-6 h-[1px] bg-[#60bc71]" />
+                NSS Civic Environmental Platform
+              </div>
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.06]">
+                Protect Water. Preserve Land. Act Together.
+              </h1>
+              <p className="text-base sm:text-lg text-[#eef4ed]/85 leading-relaxed max-w-2xl">
+                ECOGUARD is an all-in-one community environmental platform built to help citizens document water pollution, calculate waste &amp; water footprints, and mobilize local cleanup drives.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <Link
+                  to="/calculators"
+                  className="nav-press-feedback h-12 px-8 inline-flex items-center justify-center gap-2 text-base font-medium rounded-[10px] bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] hover:opacity-90 shadow-lg"
+                >
+                  Try the Calculators now!
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/report-issue"
+                  className="nav-press-feedback h-12 px-6 inline-flex items-center justify-center gap-2 text-sm font-medium rounded-[10px] border border-white/25 bg-white/5 text-white hover:bg-white/15 backdrop-blur-sm"
+                >
+                  Report an Issue
+                </Link>
+              </div>
+            </div>
+          </div>
 
-          <div className="space-y-10">
-            {/* Challenge 1 — Water Pollution (Horizontal Split) */}
-            <MotionReveal variant="zoom-in">
-              <div className="grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#D5DCD2] rounded-sm overflow-hidden">
-                <div className="lg:col-span-5 h-64 lg:h-auto overflow-hidden">
-                  <img
-                    src="/images/water-pollution.jpg"
-                    alt="Urban river canal edge showing floating bottles and runoff foam"
-                    width={800}
-                    height={600}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                  />
+          {/* Floating Translucent Glass Pill Bar (matching EcoSaver bottom stats bar) */}
+          <div className="relative z-10 max-w-4xl mx-auto w-full px-4 sm:px-6">
+            <div className="bg-[#020a04]/65 backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-full px-6 py-4 shadow-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/15 text-center">
+              <div className="py-2 sm:py-0 sm:px-4">
+                <div className="text-xs uppercase tracking-wider text-[#aebcae]">
+                  Observations Logged
                 </div>
-                <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
-                  <div>
-                    <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1E5666] bg-[#4B9EB4]/15 px-2.5 py-1 rounded-sm mb-4">
-                      <Droplets className="w-3.5 h-3.5" />
-                      01 · Urban &amp; Rural Water Bodies
-                    </div>
-                    <h3 className="font-display text-xl sm:text-2xl font-bold text-[#173D32] mb-3">
-                      Water Pollution &amp; Stormwater Contamination
-                    </h3>
-                    <p className="text-sm sm:text-base text-[#4A554E] leading-relaxed mb-4">
-                      Untreated sewage inflows, detergent wash-water, solid waste dumping, and suspected industrial discharges rapidly degrade dissolved oxygen in rivers, lakes, ponds, and canals. Citizen observation flags early anomalies for formal verification.
-                    </p>
-                  </div>
-                  <div className="pt-4 border-t border-[#ECEFE9] flex flex-wrap items-center justify-between gap-4">
-                    <span className="text-xs text-[#526057]">
-                      Covers rivers, lakes, ponds, canals &amp; open drains
-                    </span>
-                    <Link
-                      to="/water-pollution"
-                      className="nav-press-feedback inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
-                    >
-                      Explore Water Hub
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
+                <div className="font-serif text-2xl sm:text-3xl font-bold text-white tabular-nums mt-0.5">
+                  {loading ? '—' : heroStats.totalReports}
                 </div>
               </div>
+              <div className="py-2 sm:py-0 sm:px-4">
+                <div className="text-xs uppercase tracking-wider text-[#aebcae]">
+                  Waste Documented
+                </div>
+                <div className="font-serif text-2xl sm:text-3xl font-bold text-[#a9e2b0] tabular-nums mt-0.5">
+                  {loading ? '—' : `${heroStats.totalWasteKg} kg`}
+                </div>
+              </div>
+              <div className="py-2 sm:py-0 sm:px-4">
+                <div className="text-xs uppercase tracking-wider text-[#aebcae]">
+                  Active Volunteers
+                </div>
+                <div className="font-serif text-2xl sm:text-3xl font-bold text-[#72adfb] tabular-nums mt-0.5">
+                  {loading ? '—' : heroStats.activeVolunteers}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sticky Overlapping "What is ECOGUARD?" Card */}
+        <div className="relative z-20 bg-[#020a04] rounded-t-3xl border-t border-[#26342b]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <MotionReveal variant="slide-left" className="md:col-span-5 space-y-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#60bc71]">
+                Civic Sustainability Architecture
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white leading-tight">
+                What is ECOGUARD?
+              </h2>
+              <p className="text-sm text-[#aebcae] leading-relaxed">
+                A transparent civic-tech platform uniting water protection, source waste segregation, and campus volunteer mobilization under one operational ledger.
+              </p>
+              <Link
+                to="/about"
+                className="nav-press-feedback h-10 px-6 inline-flex items-center gap-2 text-sm font-medium rounded-[10px] bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] hover:opacity-90"
+              >
+                Learn More
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </MotionReveal>
 
-            {/* Challenge 2 & 3 — Directional Split Entrance */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <MotionReveal variant="slide-left">
-                <article className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden flex flex-col h-full">
-                  <div className="h-56 overflow-hidden">
-                    <img
-                      src="/images/waste-segregation.jpg"
-                      alt="Organized neighborhood waste segregation station with color-coded bins"
-                      width={800}
-                      height={600}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
+            <div className="md:col-span-7 divide-y divide-[#26342b]">
+              {WHAT_IS_ECOGUARD_ITEMS.map((item, idx) => (
+                <MotionReveal key={item.title} variant="fade-up" delayMs={idx * 70}>
+                  <div className={idx === 0 ? 'pb-6' : 'py-6'}>
+                    <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#aebcae] leading-relaxed">{item.detail}</p>
                   </div>
-                  <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#173D32] bg-[#32745A]/12 px-2.5 py-1 rounded-sm mb-3">
-                        <Recycle className="w-3.5 h-3.5" />
-                        02 · Improper Waste Disposal
-                      </div>
-                      <h3 className="font-display text-xl font-bold text-[#173D32] mb-2.5">
-                        Mixed Dumping &amp; Lost Material Recovery
-                      </h3>
-                      <p className="text-sm text-[#4A554E] leading-relaxed mb-5">
-                        When wet organic kitchen scraps mix with clean paper and glass, recyclable fibers spoil and hazardous items endanger sanitation workers. Accurate source segregation unlocks composting and safe recovery.
-                      </p>
-                    </div>
-                    <Link
-                      to="/waste-management"
-                      className="nav-press-feedback inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
-                    >
-                      Open Segregation Selector
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </article>
-              </MotionReveal>
-
-              <MotionReveal variant="slide-right" delayMs={100}>
-                <article className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden flex flex-col h-full">
-                  <div className="h-56 overflow-hidden">
-                    <img
-                      src="/images/plastic-cleanup.jpg"
-                      alt="Volunteers collecting plastic litter along shaded stream bank"
-                      width={800}
-                      height={600}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#845714] bg-[#D49A42]/15 px-2.5 py-1 rounded-sm mb-3">
-                        <ShieldAlert className="w-3.5 h-3.5" />
-                        03 · Plastic Pollution
-                      </div>
-                      <h3 className="font-display text-xl font-bold text-[#173D32] mb-2.5">
-                        Single-Use Packaging &amp; Riparian Plastic Leakage
-                      </h3>
-                      <p className="text-sm text-[#4A554E] leading-relaxed mb-5">
-                        Lightweight wrappers, PET bottles, and multi-layer pouches migrate from street corners into culverts and riverbanks, fragmenting into persistent microplastics. Mapping hotspots directs focused volunteer drives.
-                      </p>
-                    </div>
-                    <Link
-                      to="/awareness"
-                      className="nav-press-feedback inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
-                    >
-                      Read Plastic Reduction Guides
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </article>
-              </MotionReveal>
+                </MotionReveal>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Scroll-scrubbed narrative statement */}
-      <ScrollWordReveal
-        eyebrow="Watershed Stewardship"
-        statement="Every roadside drain connects neighborhood habits directly to rivers and lakes — turning local observation into verified collective action."
-      />
-
-      {/* SECTION 3: HOW ECOGUARD WORKS */}
-      <RevealSection>
-        <section className="py-16 lg:py-20 bg-[#ECEFE8] border-b border-[#D5DCD2]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
-                  Operational Workflow
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
-                  How ECOGUARD works from observation to resolution
-                </h2>
+      {/* SECTION 2: 3 FULL-VIEWPORT STICKY FEATURE CARDS (alternating --brand-green-soft & --card) */}
+      <section aria-label="Core Platform Features" className="relative">
+        {/* Sticky Card 1 — Calculators & Segregation */}
+        <div className="min-h-[85vh] lg:h-screen lg:sticky lg:top-0 bg-[var(--brand-green-soft)] text-[var(--brand-green-ink)] border-t border-[var(--border)] flex items-center py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] opacity-85">
+                <Calculator className="w-4 h-4" />
+                01 · Measurement &amp; Segregation
               </div>
-              <p className="text-sm text-[#4A554E] max-w-md">
-                Select any stage below to inspect how reports are validated without presenting unverified submissions as confirmed lab findings.
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-bold leading-tight">
+                Waste &amp; Water Impact Calculators
+              </h2>
+              <p className="text-sm sm:text-base opacity-90 leading-relaxed max-w-xl">
+                Quantify household wet, dry, plastic, and e-waste streams alongside daily domestic water usage using transparent calculation formulas—plus interactive 5-stream sorting guidance.
               </p>
-            </div>
-
-            {/* Connected Interactive Step Timeline */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-              {PROCESS_STEPS.map((item, idx) => {
-                const Icon = item.icon;
-                const isSelected = idx === activeProcessIdx;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setActiveProcessIdx(idx)}
-                    className={`nav-press-feedback text-left p-5 border rounded-sm ${
-                      isSelected
-                        ? 'bg-[#173D32] text-white border-[#173D32]'
-                        : 'bg-white text-[#202923] border-[#D5DCD2] hover:border-[#32745A]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <span
-                        className={`text-xs font-mono font-semibold tabular-nums ${
-                          isSelected ? 'text-[#A9BFA7]' : 'text-[#32745A]'
-                        }`}
-                      >
-                        STAGE {item.step}
-                      </span>
-                      <Icon className={`w-4 h-4 ${isSelected ? 'text-[#A9BFA7]' : 'text-[#526057]'}`} />
-                    </div>
-                    <div
-                      className={`font-display text-lg font-bold ${
-                        isSelected ? 'text-white' : 'text-[#173D32]'
-                      }`}
-                    >
-                      {item.title}
-                    </div>
-                    <div className={`text-xs mt-1 ${isSelected ? 'text-[#C9D6CA]' : 'text-[#526057]'}`}>
-                      {item.subtitle}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Stage Detail Panel */}
-            <div
-              key={activeProcess.key}
-              className="eco-panel-swap bg-white border border-[#D5DCD2] rounded-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
-            >
-              <div className="lg:col-span-8">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#32745A] mb-1">
-                  Stage {activeProcess.step} · {activeProcess.title}
-                </div>
-                <h3 className="font-display text-xl font-bold text-[#173D32] mb-2">
-                  {activeProcess.subtitle}
-                </h3>
-                <p className="text-sm sm:text-base text-[#4A554E] leading-relaxed">
-                  {activeProcess.detail}
-                </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  to="/calculators"
+                  className="nav-press-feedback h-11 px-6 inline-flex items-center gap-2 text-sm font-semibold rounded-[10px] bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)]"
+                >
+                  Launch Calculators
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/waste"
+                  className="h-11 px-5 inline-flex items-center text-sm font-medium rounded-[10px] border border-current/25 hover:bg-black/10"
+                >
+                  Waste Selector
+                </Link>
               </div>
-              <div className="lg:col-span-4 bg-[#F6F5EF] border border-[#D5DCD2] rounded-sm p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#173D32] mb-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#32745A]" />
-                  Accountability Outcome
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
+                <img
+                  src="/images/waste-segregation.jpg"
+                  alt="Organized community waste segregation station"
+                  width={800}
+                  height={520}
+                  loading="lazy"
+                  className="w-full h-64 sm:h-72 object-cover"
+                />
+                <div className="p-5 grid grid-cols-3 gap-3 text-center text-xs border-t border-[var(--border)]">
+                  <div>
+                    <div className="text-[var(--muted-foreground)]">Streams</div>
+                    <div className="font-bold text-base mt-0.5">5 Bins</div>
+                  </div>
+                  <div>
+                    <div className="text-[var(--muted-foreground)]">Formulas</div>
+                    <div className="font-bold text-base mt-0.5 text-[var(--brand-green)]">Open</div>
+                  </div>
+                  <div>
+                    <div className="text-[var(--muted-foreground)]">Export</div>
+                    <div className="font-bold text-base mt-0.5">TXT Report</div>
+                  </div>
                 </div>
-                <p className="text-xs sm:text-sm text-[#4A554E] leading-relaxed">
-                  {activeProcess.outcome}
-                </p>
               </div>
             </div>
           </div>
-        </section>
-      </RevealSection>
+        </div>
 
-      {/* SECTION 4: ADVANCED PUBLIC ENVIRONMENTAL IMPACT DASHBOARD */}
-      <RevealSection>
-        <PublicImpactDashboard
-          reports={reports}
-          activities={activities}
-          wasteRecords={wasteRecords}
-          loading={loading}
-        />
-      </RevealSection>
+        {/* Sticky Card 2 — Water Pollution & Community Map */}
+        <div className="min-h-[85vh] lg:h-screen lg:sticky lg:top-0 bg-[var(--card)] text-[var(--foreground)] border-t border-[var(--border)] flex items-center py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4b9eb4]">
+                <Droplets className="w-4 h-4" />
+                02 · Geospatial Monitoring
+              </div>
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-bold leading-tight">
+                Water Pollution Hub &amp; Live Map
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed max-w-xl">
+                Log river, lake, pond, canal, and storm-drain observations with coordinates and photo evidence. Inspect status transitions on our interactive Leaflet OpenStreetMap ledger.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  to="/community-map"
+                  className="nav-press-feedback h-11 px-6 inline-flex items-center gap-2 text-sm font-semibold rounded-[10px] bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)]"
+                >
+                  Open Community Map
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/water"
+                  className="h-11 px-5 inline-flex items-center text-sm font-medium rounded-[10px] border border-[var(--border)] hover:bg-[var(--muted)]"
+                >
+                  Water Pollution Hub
+                </Link>
+              </div>
+            </div>
 
-      {/* SECTION 5: FEATURED ENVIRONMENTAL ACTIVITIES */}
-      <RevealSection>
-        <section className="py-16 lg:py-20 border-b border-[#D5DCD2]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="lg:col-span-6">
+              <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
+                <img
+                  src="/images/water-pollution.jpg"
+                  alt="Urban canal pollution observation"
+                  width={800}
+                  height={520}
+                  loading="lazy"
+                  className="w-full h-64 sm:h-72 object-cover"
+                />
+                <div className="p-5 flex items-center justify-between text-xs border-t border-[var(--border)]">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#4b9eb4]" /> Water Pin
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#d49a42]" /> Waste Pin
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#60bc71]" /> Resolved
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sticky Card 3 — Community Projects & Field Events */}
+        <div className="min-h-[85vh] lg:h-screen lg:sticky lg:top-0 bg-[var(--brand-green-soft)] text-[var(--brand-green-ink)] border-t border-[var(--border)] flex items-center py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] opacity-85">
+                <Recycle className="w-4 h-4" />
+                03 · Collective Restoration
+              </div>
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-bold leading-tight">
+                Projects, Cleanup Drives &amp; Field Action
+              </h2>
+              <p className="text-sm sm:text-base opacity-90 leading-relaxed max-w-xl">
+                Join scheduled lake restoration walks, riverbank cleanups, and household segregation clinics—or inspect planned, ongoing, and completed community projects with documented evidence.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  to="/projects"
+                  className="nav-press-feedback h-11 px-6 inline-flex items-center gap-2 text-sm font-semibold rounded-[10px] bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)]"
+                >
+                  Explore Projects
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/events"
+                  className="h-11 px-5 inline-flex items-center text-sm font-medium rounded-[10px] border border-current/25 hover:bg-black/10"
+                >
+                  Upcoming Events
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
+                <img
+                  src="/images/lake-restoration.jpg"
+                  alt="Community lake restoration volunteers"
+                  width={800}
+                  height={520}
+                  loading="lazy"
+                  className="w-full h-64 sm:h-72 object-cover"
+                />
+                <div className="p-5 flex items-center justify-between text-xs border-t border-[var(--border)]">
+                  <span>{activities.length} Community Events</span>
+                  <span className="font-semibold text-[var(--brand-green)]">
+                    Before &amp; After Logs
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: ADVANCED PUBLIC ENVIRONMENTAL IMPACT DASHBOARD */}
+      <PublicImpactDashboard
+        reports={reports}
+        activities={activities}
+        wasteRecords={wasteRecords}
+        loading={loading}
+      />
+
+      {/* SECTION 4: "OUR PARTNERS & NETWORK" INFINITE LOGO MARQUEE (EcoSaver style) */}
+      <section className="py-20 bg-[var(--hero-bg)] text-white overflow-hidden border-y border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-12">
+          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-white">
+            Our Collaborators &amp; Network
+          </h2>
+        </div>
+
+        <div className="relative w-full overflow-hidden py-2">
+          <div className="eco-marquee-track gap-6 px-3">
+            {marqueePartners.map((partner, idx) => (
+              <Link
+                key={`${partner.id}-${idx}`}
+                to="/partners"
+                className="w-72 shrink-0 bg-white text-[#132018] rounded-xl px-6 py-5 shadow-lg hover:scale-[1.02] transition-transform flex flex-col justify-between"
+              >
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#236436]">
+                    {PARTNER_CATEGORY_LABELS[partner.category]}
+                  </span>
+                  <div className="font-serif text-lg font-bold text-[#132018] mt-1 leading-snug">
+                    {partner.name}
+                  </div>
+                </div>
+                <div className="text-xs text-[#505f55] mt-3 flex items-center justify-between">
+                  <span className="truncate">{partner.location}</span>
+                  <span className="font-semibold text-[#1952af] shrink-0">View &rarr;</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-center text-sm text-[#aebcae] mt-10 px-4">
+          Working together toward cleaner watersheds and zero-waste neighborhoods
+        </p>
+      </section>
+
+      {/* SECTION 5: "WHY COLLABORATE WITH US?" SCROLL-ILLUMINATED NARRATIVE */}
+      <ScrollWordReveal
+        eyebrow="WHY COLLABORATE WITH ECOGUARD?"
+        statement="We build more than a complaint portal: we connect neighborhood observation, scientific honesty, household calculators, and student action into measurable environmental care."
+      />
+
+      {/* SECTION 6: FEATURED EVENTS & LATEST FIELD STORIES */}
+      <section className="py-16 lg:py-20 bg-[var(--background)] border-t border-[var(--border)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
-                  Field Participation
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-green)] mb-1.5">
+                  Community Action
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
-                  Upcoming community activities
+                <h2 className="font-serif text-3xl font-semibold text-[var(--foreground)]">
+                  Upcoming Volunteer Drives
                 </h2>
               </div>
               <Link
                 to="/events"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline"
               >
-                View all events
+                Explore all events
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            {featuredActivities.length === 0 ? (
-              <div className="bg-white border border-[#D5DCD2] rounded-sm p-8 text-sm text-[#526057]">
-                No upcoming community activities are currently published.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {featuredActivities.map((act, idx) => {
-                  const spotsLeft = Math.max(0, act.capacity - act.registered_count);
-                  return (
-                    <MotionReveal key={act.id} variant="card-pop" delayMs={idx * 90}>
-                      <article className="bg-white border border-[#D5DCD2] rounded-sm overflow-hidden flex flex-col h-full">
-                        <div className="h-48 overflow-hidden bg-[#ECEFE8]">
-                          <img
-                            src={act.image_url}
-                            alt={act.title}
-                            width={600}
-                            height={400}
-                            loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                          />
-                        </div>
-                        <div className="p-5 flex-1 flex flex-col justify-between">
-                          <div>
-                            <div className="flex items-center justify-between gap-2 text-xs mb-2">
-                              <span className="font-semibold text-[#32745A] uppercase tracking-wider">
-                                {ACTIVITY_CATEGORY_LABELS[act.category]}
-                              </span>
-                              {act.is_demo && (
-                                <span className="text-[11px] px-1.5 py-0.5 bg-[#F6F5EF] border border-[#D5DCD2] text-[#526057] rounded-sm">
-                                  Demo Event
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="font-display text-lg font-bold text-[#173D32] leading-snug mb-3">
-                              {act.title}
-                            </h3>
-                            <div className="space-y-1.5 text-xs text-[#4A554E] mb-4">
-                              <div className="flex items-center gap-2">
-                                <Calendar className="w-3.5 h-3.5 text-[#32745A] shrink-0" />
-                                <span className="tabular-nums">{formatDate(act.event_date)}</span>
-                              </div>
-                              <div className="flex items-start gap-2">
-                                <MapPin className="w-3.5 h-3.5 text-[#32745A] shrink-0 mt-0.5" />
-                                <span>{act.location}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Users className="w-3.5 h-3.5 text-[#32745A] shrink-0" />
-                                <span className="tabular-nums">
-                                  {act.registered_count} / {act.capacity} registered ({spotsLeft} spots left)
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <Link
-                            to={`/events?event=${encodeURIComponent(act.id)}`}
-                            className="nav-press-feedback inline-flex items-center justify-center gap-1.5 w-full px-4 py-2 text-sm font-semibold bg-[#173D32] text-white rounded-sm hover:bg-[#32745A]"
-                          >
-                            View &amp; Register
-                          </Link>
-                        </div>
-                      </article>
-                    </MotionReveal>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </section>
-      </RevealSection>
-
-      {/* SECTION 6: ENVIRONMENTAL KNOWLEDGE */}
-      <RevealSection>
-        <section className="py-16 lg:py-20 bg-white border-b border-[#D5DCD2]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.09em] text-[#32745A] mb-2">
-                  Environmental Knowledge
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#173D32]">
-                  Field guides on conservation, segregation &amp; recycling
-                </h2>
-              </div>
-              <Link
-                to="/awareness"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
-              >
-                Open Awareness Centre
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="divide-y divide-[#D5DCD2] border-y border-[#D5DCD2]">
-              {featuredArticles.map((article) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {upcomingEvents.map((act) => (
                 <article
-                  key={article.id}
-                  className="py-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center"
+                  key={act.id}
+                  className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col"
                 >
-                  <div className="md:col-span-3 text-xs space-y-1">
-                    <div className="font-semibold uppercase tracking-wider text-[#32745A]">
-                      {ARTICLE_CATEGORY_LABELS[article.category]}
-                    </div>
-                    <div className="text-[#526057] tabular-nums">
-                      {article.reading_time_minutes} min read
-                    </div>
+                  <div className="h-44 overflow-hidden bg-[var(--muted)]">
+                    <img
+                      src={act.image_url}
+                      alt={act.title}
+                      width={600}
+                      height={400}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                  <div className="md:col-span-7">
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#173D32] mb-1.5">
-                      {article.title}
-                    </h3>
-                    <p className="text-sm text-[#4A554E] leading-relaxed">
-                      {article.summary}
-                    </p>
-                  </div>
-                  <div className="md:col-span-2 md:text-right">
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--brand-green)]">
+                        {ACTIVITY_CATEGORY_LABELS[act.category]}
+                      </span>
+                      <h3 className="text-base font-bold text-[var(--foreground)] mt-1 mb-2 leading-snug">
+                        {act.title}
+                      </h3>
+                      <div className="space-y-1 text-xs text-[var(--muted-foreground)]">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-3.5 h-3.5 text-[var(--brand-green)]" />
+                          <span className="tabular-nums">{formatDate(act.event_date)}</span>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <MapPin className="w-3.5 h-3.5 text-[var(--brand-green)] shrink-0 mt-0.5" />
+                          <span>{act.location}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users className="w-3.5 h-3.5 text-[var(--brand-green)]" />
+                          <span className="tabular-nums">
+                            {act.registered_count} / {act.capacity} registered
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
                     <Link
-                      to={`/awareness?article=${encodeURIComponent(article.slug)}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#173D32] hover:text-[#32745A]"
+                      to={`/events?event=${encodeURIComponent(act.id)}`}
+                      className="nav-press-feedback h-9 px-4 inline-flex items-center justify-center text-xs font-semibold rounded-lg bg-[var(--hero-primary)] text-[var(--hero-primary-foreground)] hover:opacity-90"
                     >
-                      Read guide
-                      <ArrowRight className="w-4 h-4" />
+                      Event Details &amp; Register
                     </Link>
                   </div>
                 </article>
               ))}
             </div>
           </div>
-        </section>
-      </RevealSection>
 
-      {/* SECTION 7: COMMUNITY CALL TO ACTION */}
-      <section className="py-16 lg:py-20 bg-[#ECEFE8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#173D32] text-[#F6F5EF] rounded-sm p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#A9BFA7] mb-2">
-                Participate Locally
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mb-3">
-                Document a local issue or join an upcoming NSS environmental drive
-              </h2>
-              <p className="text-sm sm:text-base text-[#C9D6CA] leading-relaxed max-w-2xl">
-                Whether you are reporting floating debris in a neighborhood canal, sorting household waste accurately, or volunteering for a weekend lake cleanup, every documented step strengthens community accountability.
-              </p>
+          {news.length > 0 && (
+            <div className="pt-10 border-t border-[var(--border)]">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-green)] mb-1.5">
+                    News &amp; Dispatches
+                  </p>
+                  <h2 className="font-serif text-3xl font-semibold text-[var(--foreground)]">
+                    Latest Field Stories
+                  </h2>
+                </div>
+                <Link
+                  to="/news"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline"
+                >
+                  All stories &amp; guides
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {news.slice(0, 3).map((story) => (
+                  <Link
+                    key={story.id}
+                    to={`/news/${story.slug}`}
+                    className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 hover:border-[var(--brand-green)] transition-colors flex flex-col justify-between space-y-3"
+                  >
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--brand-green)]">
+                        {NEWS_CATEGORY_LABELS[story.category]}
+                      </span>
+                      <h3 className="text-base font-bold text-[var(--foreground)] mt-1 mb-2 leading-snug">
+                        {story.title}
+                      </h3>
+                      <p className="text-xs text-[var(--muted-foreground)] line-clamp-3 leading-relaxed">
+                        {story.summary}
+                      </p>
+                    </div>
+                    <div className="text-xs text-[var(--muted-foreground)] tabular-nums pt-2 border-t border-[var(--border)]">
+                      {formatDate(story.published_at)} &middot; {story.author}
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
-            <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
-              <Link
-                to="/report-issue"
-                className="text-center px-5 py-3 text-sm font-semibold bg-[#F6F5EF] text-[#173D32] rounded-sm hover:bg-white transition-colors"
-              >
-                Submit Environmental Report
-              </Link>
-              <Link
-                to="/events"
-                className="text-center px-5 py-3 text-sm font-medium border border-[#6E8F7B] text-white rounded-sm hover:bg-[#235243] transition-colors"
-              >
-                Register for an Event
-              </Link>
-              <Link
-                to="/calculators"
-                className="text-center px-5 py-2.5 text-xs font-medium text-[#A9BFA7] hover:text-white underline underline-offset-2"
-              >
-                Open Waste &amp; Water Calculators &rarr;
-              </Link>
-            </div>
-          </div>
+          )}
         </div>
       </section>
     </div>
